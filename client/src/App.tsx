@@ -1,12 +1,8 @@
-import { Button } from './components/ui/button';
+import { RouterProvider } from 'react-router';
+import { router } from './config/router';
 
 function App() {
-  return (
-    <>
-      <h1 className="text-3xl">123</h1>
-      <Button className="w-full cursor-pointer">Click me</Button>
-    </>
-  );
+  return <RouterProvider router={router} />;
 }
 
 export default App;
