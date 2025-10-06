@@ -1,3 +1,4 @@
+import Layout from '@/components/layout/base-layout';
 import { ROUTES } from '@/lib/constants/routes';
 import FeedPage from '@/pages/feed/feed';
 import HomePage from '@/pages/Home';
@@ -8,8 +9,19 @@ import { createBrowserRouter } from 'react-router';
 export const router = createBrowserRouter([
   {
     path: ROUTES.BASE,
-    element: <HomePage />,
+    element: <Layout />,
+    children: [
+      {
+        path: ROUTES.BASE,
+        element: <HomePage />,
+      },
+      {
+        path: ROUTES.FEED,
+        element: <FeedPage />,
+      },
+    ],
   },
+
   {
     path: ROUTES.LOGIN,
     element: <LoginPage />,
@@ -17,9 +29,5 @@ export const router = createBrowserRouter([
   {
     path: ROUTES.REGISTER,
     element: <RegisterPage />,
-  },
-  {
-    path: ROUTES.FEED,
-    element: <FeedPage />,
   },
 ]);
