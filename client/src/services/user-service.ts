@@ -56,6 +56,22 @@ class UserService {
       photoURL: response.data.photoUrl || null,
     };
   }
+
+  async deleteProfile() {
+    const user = auth.currentUser;
+    if (!user) throw new Error('User not logged in');
+
+    const idToken = await user.getIdToken();
+
+    const response = await axiosClient.delete(API_ROUTES.USER_PROFILE, {
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+
+    return response.data;
+  }
 }
 
 export const userService = new UserService();

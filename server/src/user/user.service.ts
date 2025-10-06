@@ -90,7 +90,15 @@ export class UserService {
     return user;
   }
 
-  async deleteUser(userId: string) {}
+  async deleteUser(userId: string) {
+    const user = await this.usersRepo.findById(userId);
+
+    if (!user)
+      throw new NotFoundException(`User with id ${userId} does not exist`);
+
+    await this.usersRepo.delete(userId);
+    return { success: true };
+  }
 
   private extractNameParts(fullName: string): {
     firstName: string;

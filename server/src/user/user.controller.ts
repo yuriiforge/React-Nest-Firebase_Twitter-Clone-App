@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Put,
   Req,
@@ -38,5 +39,13 @@ export class UserController {
     const uid = req.user.uid;
 
     return this.userService.updateUser(uid, data, photo);
+  }
+
+  @UseGuards(FirebaseAuthGuard)
+  @Delete()
+  async deleteUser(@Req() req: RequestWithUser) {
+    const uid = req.user.uid;
+
+    return this.userService.deleteUser(uid);
   }
 }

@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { profileSchema, type ProfileSchema } from './profile-schema';
+import DeleteAccountButton from '@/components/profile/delete-account-button';
 
 const ProfilePage = () => {
   const { user, setUser, clearUser } = useUserStore();
@@ -114,17 +115,20 @@ const ProfilePage = () => {
       </div>
 
       {/* Actions */}
-      <div className="flex gap-4 mt-4">
-        <Button
-          className="bg-blue-400 hover:bg-blue-600 "
-          onClick={handleSubmit(onSubmit)}
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? 'Saving...' : 'Save Changes'}
-        </Button>
-        <Button variant="secondary" onClick={handleLogout}>
-          Logout
-        </Button>
+      <div className="flex justify-between items-center mt-4">
+        <div className="flex gap-4 ">
+          <Button
+            className="bg-blue-400 hover:bg-blue-600"
+            onClick={handleSubmit(onSubmit)}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Saving...' : 'Save Changes'}
+          </Button>
+          <Button variant="secondary" onClick={handleLogout}>
+            Logout
+          </Button>
+        </div>
+        <DeleteAccountButton />
       </div>
     </div>
   );
