@@ -31,6 +31,13 @@ class AuthService {
         'Content-Type': 'application/json',
       },
     });
+
+    return {
+      id: user.uid,
+      username: user.displayName,
+      email: user.email || null,
+      photoURL: data.avatar ? URL.createObjectURL(data.avatar) : null,
+    };
   }
 
   async login(data: LoginSchema) {
@@ -58,7 +65,12 @@ class AuthService {
       }
     );
 
-    return user;
+    return {
+      id: user.uid,
+      username: user.displayName,
+      email: user.email || null,
+      photoURL: user.photoURL || null,
+    };
   }
 
   async loginWithPhone(phoneNumber: string, appVerifier: RecaptchaVerifier) {

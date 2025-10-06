@@ -1,4 +1,5 @@
-import { FaHeart, FaComment } from 'react-icons/fa';
+import { FaComment } from 'react-icons/fa';
+import { AiFillLike, AiFillDislike } from 'react-icons/ai';
 
 interface PostCardProps {
   post: {
@@ -30,8 +31,11 @@ export const PostCard = ({ post }: PostCardProps) => {
       <p className="mb-3">{post.content}</p>
 
       <div className="flex gap-4 text-gray-300">
-        <div className="flex items-center gap-1 hover:text-red-500 cursor-pointer">
-          <FaHeart /> {post.likes}
+        <div className="flex items-center gap-1 hover:text-amber-400 cursor-pointer">
+          <AiFillLike /> {post.likes}
+        </div>
+        <div className="flex items-center gap-1 hover:text-amber-500 cursor-pointer">
+          <AiFillDislike /> {post.likes}
         </div>
         <div className="flex items-center gap-1 hover:text-blue-400 cursor-pointer">
           <FaComment /> {post.comments}

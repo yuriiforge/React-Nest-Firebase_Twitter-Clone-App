@@ -19,8 +19,10 @@ import AuthLayout from '@/components/auth/auth-layout';
 import { registerSchema, type RegisterSchema } from './register-schema';
 import ImagePicker from '@/components/ui/image-picker';
 import { authService } from '@/services/auth-service';
+import { useUserStore } from '@/lib/store/user-store';
 
 const RegisterPage = () => {
+  const { setUser } = useUserStore();
   const navigate = useNavigate();
   const form = useForm<RegisterSchema>({
     resolver: zodResolver(registerSchema),
@@ -34,12 +36,14 @@ const RegisterPage = () => {
   });
 
   const onSubmit = async (data: RegisterSchema) => {
-    await authService.register(data);
+    const user = await authService.register(data);
+    setUser(user);
     navigate(ROUTES.FEED);
   };
 
   const onGoogleAuth = async () => {
-    await authService.loginWithGoogle();
+    const user = await authService.loginWithGoogle();
+    setUser(user);
     navigate(ROUTES.FEED);
   };
 
