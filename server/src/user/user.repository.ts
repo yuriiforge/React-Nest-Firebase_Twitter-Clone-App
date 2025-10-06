@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { app } from 'firebase-admin';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { User } from './entities/user.entity';
 
 @Injectable()
 export class UserRepository {
@@ -16,7 +16,12 @@ export class UserRepository {
     return doc.exists ? { id: doc.id, ...doc.data() } : null;
   }
 
-  async create(userId: string, data: CreateUserDto) {
+  async findByEmail(email: string) {
+    const doc = await this.collection.doc(email).get();
+    return doc.exists ? { id: doc.id, ...doc.data() } : null;
+  }
+
+  async create(userId: string, data: User) {
     await this.collection.doc(userId).set(data);
   }
 

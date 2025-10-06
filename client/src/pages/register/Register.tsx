@@ -17,6 +17,11 @@ import { Link } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
 import AuthLayout from '@/components/auth/auth-layout';
 import { registerSchema, type RegisterSchema } from './register-schema';
+import { handleGoogleSignIn } from '@/lib/utils/handleGoogleSignIn';
+import ImagePicker from '@/components/ui/image-picker';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/config/firebase-config';
+import { axiosClient } from '@/config/axios-config';
 
 const RegisterPage = () => {
   const form = useForm<RegisterSchema>({
@@ -24,16 +29,31 @@ const RegisterPage = () => {
     defaultValues: {
       username: '',
       email: '',
+      avatar: undefined,
       password: '',
+      confirmPassword: '',
     },
   });
 
-  const onSubmit = (data: RegisterSchema) => {
-    console.log('Register data:', data);
-  };
+  const onSubmit = async (data: RegisterSchema) => {
+    const userCredential = await createUserWithEmailAndPassword(
+      auth,
+      data.email,
+      data.password
+    );
 
-  const handleGoogleAuth = () => {
-    console.log('Google sign in...');
+    const user = userCredential.user;
+
+    const idToken = await user.getIdToken();
+
+    const response = await axiosClient.post('/users/register', data, {
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    console.log(response.data);
   };
 
   return (
@@ -73,6 +93,19 @@ const RegisterPage = () => {
                     {...field}
                     className="bg-gray-900 border-gray-700 text-white focus:border-blue-400 focus:ring-blue-400"
                   />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="avatar"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-gray-300">Profile Picture</FormLabel>
+                <FormControl>
+                  <ImagePicker onImageChange={field.onChange} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -134,7 +167,7 @@ const RegisterPage = () => {
         type="button"
         variant="outline"
         className="w-full flex items-center justify-center gap-2 bg-gray-600 border-gray-700 text-white hover:bg-gray-700"
-        onClick={handleGoogleAuth}
+        onClick={handleGoogleSignIn}
       >
         <FcGoogle className="h-5 w-5" />
         Sign up with Google

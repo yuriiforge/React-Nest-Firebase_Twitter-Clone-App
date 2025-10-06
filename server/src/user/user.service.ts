@@ -12,21 +12,30 @@ export class UserService {
   ) {}
 
   async createUser(data: CreateUserDto, uid: string) {
-    const exisingUser = await this.firebaseApp
-      .auth()
-      .getUserByEmail(data.email)
-      .catch(() => null);
+    const existingUser = await this.usersRepo.findByEmail(data.email);
 
-    if (exisingUser) {
+    if (existingUser) {
       throw new ConflictException('User already exists');
     }
+
+    const [name, surname] = (data.username || '')
+      .trim()
+      .split(' ')
+      .reduce(
+        (acc, word, index) => {
+          if (index === 0) acc[0] = word;
+          else acc[1] += (acc[1] ? ' ' : '') + word;
+          return acc;
+        },
+        ['', ''],
+      );
 
     const userProfile = {
       id: uid,
       email: data.email,
-      name: data.name,
-      surname: data.surname,
-      photoURL: data.photoURL || undefined,
+      name: name,
+      surname: surname,
+      photoURL: data.photoURL || null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };

@@ -6,13 +6,9 @@ export class CreateUserDto {
   @IsEmail()
   email: string;
 
-  @ApiProperty({ example: 'John' })
+  @ApiProperty({ example: 'John Doe' })
   @IsString()
-  name: string;
-
-  @ApiProperty({ example: 'Doe' })
-  @IsString()
-  surname: string;
+  username: string;
 
   @ApiProperty({ example: 'https://www.google.com/photo1', required: false })
   @IsOptional()
