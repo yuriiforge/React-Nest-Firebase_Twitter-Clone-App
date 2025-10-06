@@ -1,4 +1,5 @@
 import { ROUTES } from '@/lib/constants/routes';
+import FeedPage from '@/pages/feed/feed';
 import HomePage from '@/pages/Home';
 import LoginPage from '@/pages/login/Login';
 import RegisterPage from '@/pages/register/Register';
@@ -16,5 +17,9 @@ export const router = createBrowserRouter([
   {
     path: ROUTES.REGISTER,
     element: <RegisterPage />,
+  },
+  {
+    path: ROUTES.FEED,
+    element: <FeedPage />,
   },
 ]);

@@ -1,11 +1,78 @@
+import { axiosClient } from '@/config/axios-config';
+import { auth, googleProvider } from '@/config/firebase-config';
+import { API_ROUTES } from '@/lib/constants/api-routes';
+import type { LoginSchema } from '@/pages/login/login-schema';
+import type { RegisterSchema } from '@/pages/register/register-schema';
+import {
+  createUserWithEmailAndPassword,
+  RecaptchaVerifier,
+  signInWithEmailAndPassword,
+  signInWithPhoneNumber,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth';
+
 class AuthService {
   constructor() {}
 
-  async register() {}
+  async register(data: RegisterSchema) {
+    const userCredential = await createUserWithEmailAndPassword(
+      auth,
+      data.email,
+      data.password
+    );
 
-  async login() {}
+    const user = userCredential.user;
+    const idToken = await user.getIdToken();
 
-  async logout() {}
+    await axiosClient.post(API_ROUTES.USERS_PROFILE, data, {
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+  }
+
+  async login(data: LoginSchema) {
+    await signInWithEmailAndPassword(auth, data.email, data.password);
+  }
+
+  async loginWithGoogle() {
+    const result = await signInWithPopup(auth, googleProvider);
+
+    const user = result.user;
+    const idToken = await user.getIdToken();
+
+    await axiosClient.post(
+      API_ROUTES.USERS_PROFILE,
+      {
+        email: user.email,
+        name: user.displayName,
+        photoURL: user.photoURL,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+
+    return user;
+  }
+
+  async loginWithPhone(phoneNumber: string, appVerifier: RecaptchaVerifier) {
+    const confirmationResult = await signInWithPhoneNumber(
+      auth,
+      phoneNumber,
+      appVerifier
+    );
+    return confirmationResult;
+  }
+
+  async logout() {
+    await signOut(auth);
+  }
 }
 
 export const authService = new AuthService();

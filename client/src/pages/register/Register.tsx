@@ -13,17 +13,15 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FcGoogle } from 'react-icons/fc';
 import { PasswordInput } from '@/components/ui/password-input';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
 import AuthLayout from '@/components/auth/auth-layout';
 import { registerSchema, type RegisterSchema } from './register-schema';
-import { handleGoogleSignIn } from '@/lib/utils/handleGoogleSignIn';
 import ImagePicker from '@/components/ui/image-picker';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/config/firebase-config';
-import { axiosClient } from '@/config/axios-config';
+import { authService } from '@/services/auth-service';
 
 const RegisterPage = () => {
+  const navigate = useNavigate();
   const form = useForm<RegisterSchema>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -36,24 +34,13 @@ const RegisterPage = () => {
   });
 
   const onSubmit = async (data: RegisterSchema) => {
-    const userCredential = await createUserWithEmailAndPassword(
-      auth,
-      data.email,
-      data.password
-    );
+    await authService.register(data);
+    navigate(ROUTES.FEED);
+  };
 
-    const user = userCredential.user;
-
-    const idToken = await user.getIdToken();
-
-    const response = await axiosClient.post('/users/register', data, {
-      headers: {
-        Authorization: `Bearer ${idToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    console.log(response.data);
+  const onGoogleAuth = async () => {
+    await authService.loginWithGoogle();
+    navigate(ROUTES.FEED);
   };
 
   return (
@@ -167,7 +154,7 @@ const RegisterPage = () => {
         type="button"
         variant="outline"
         className="w-full flex items-center justify-center gap-2 bg-gray-600 border-gray-700 text-white hover:bg-gray-700"
-        onClick={handleGoogleSignIn}
+        onClick={onGoogleAuth}
       >
         <FcGoogle className="h-5 w-5" />
         Sign up with Google
