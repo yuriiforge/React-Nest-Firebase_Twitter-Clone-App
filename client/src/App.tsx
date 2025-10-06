@@ -3,19 +3,17 @@ import { router } from './config/router';
 import { useUserStore } from './lib/store/user-store';
 import { useEffect } from 'react';
 import { auth } from './config/firebase-config';
+import { userService } from './services/user-service';
 
 function App() {
   const { setUser, clearUser } = useUserStore();
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      if (user) {
-        setUser({
-          id: user.uid,
-          email: user.email,
-          username: user.displayName || '',
-          photoURL: user.photoURL || null,
-        });
+    const unsubscribe = auth.onAuthStateChanged(async (firebaseUser) => {
+      if (firebaseUser) {
+        const response = await userService.getUserInfo();
+
+        setUser(response);
       } else {
         clearUser();
       }

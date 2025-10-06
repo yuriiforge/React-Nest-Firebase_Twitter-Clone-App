@@ -25,7 +25,7 @@ class AuthService {
     const user = userCredential.user;
     const idToken = await user.getIdToken();
 
-    await axiosClient.post(API_ROUTES.AUTH, data, {
+    const response = await axiosClient.post(API_ROUTES.AUTH, data, {
       headers: {
         Authorization: `Bearer ${idToken}`,
         'Content-Type': 'application/json',
@@ -34,9 +34,10 @@ class AuthService {
 
     return {
       id: user.uid,
-      username: user.displayName,
-      email: user.email || null,
-      photoURL: data.avatar ? URL.createObjectURL(data.avatar) : null,
+      firstName: response.data.firstName,
+      lastName: response.data.lastName,
+      email: response.data.email,
+      photoURL: response.data.photoUrl || null,
     };
   }
 
@@ -59,13 +60,12 @@ class AuthService {
       }
     );
 
-    const profile = response.data;
-
     return {
       id: user.uid,
-      username: profile.name + ' ' + (profile.surname || ''),
-      email: user.email || null,
-      photoURL: profile.photoURL || null,
+      firstName: response.data.firstName,
+      lastName: response.data.lastName,
+      email: response.data.email,
+      photoURL: response.data.photoUrl || null,
     };
   }
 
@@ -75,7 +75,7 @@ class AuthService {
     const user = result.user;
     const idToken = await user.getIdToken();
 
-    await axiosClient.post(
+    const response = await axiosClient.post(
       API_ROUTES.AUTH,
       {
         email: user.email,
@@ -92,9 +92,10 @@ class AuthService {
 
     return {
       id: user.uid,
-      username: user.displayName,
-      email: user.email || null,
-      photoURL: user.photoURL || null,
+      firstName: response.data.firstName,
+      lastName: response.data.lastName,
+      email: response.data.email,
+      photoURL: response.data.photoUrl || null,
     };
   }
 

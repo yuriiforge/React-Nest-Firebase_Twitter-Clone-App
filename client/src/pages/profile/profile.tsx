@@ -8,12 +8,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { profileSchema, type ProfileSchema } from './profile-schema';
-import { splitUsername } from '@/lib/utils/splitUsername';
 
 const ProfilePage = () => {
   const { user, setUser, clearUser } = useUserStore();
-
-  const [firstName, lastName] = splitUsername(user?.username as string);
 
   const {
     handleSubmit,
@@ -23,8 +20,8 @@ const ProfilePage = () => {
   } = useForm<ProfileSchema>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      firstName,
-      lastName,
+      firstName: user?.firstName || '',
+      lastName: user?.lastName || '',
       photo: undefined,
     },
   });
@@ -35,7 +32,7 @@ const ProfilePage = () => {
 
   const onSubmit = async (data: ProfileSchema) => {
     const updatedUser = await userService.updateProfile(data);
-    console.log(updatedUser);
+
     setUser(updatedUser);
   };
 
@@ -61,14 +58,12 @@ const ProfilePage = () => {
                   alt="Avatar"
                 />
               ) : user.photoURL ? (
-                <AvatarImage src={user.photoURL} alt={user.username!} />
+                <AvatarImage src={user.photoURL} alt={user.firstName!} />
               ) : (
                 <AvatarFallback>
-                  {(user.username ?? '')
-                    .split(' ')
-                    .map((n) => n[0])
-                    .join('')
-                    .toUpperCase() || '??'}
+                  {`${user.firstName?.[0] ?? '?'}${
+                    user.lastName?.[0] ?? '?'
+                  }`.toUpperCase()}
                 </AvatarFallback>
               )}
             </Avatar>

@@ -1,6 +1,7 @@
 export interface User {
   id: string;
-  username: string | null;
-  email: string | null;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
   photoURL?: string | null;
 }

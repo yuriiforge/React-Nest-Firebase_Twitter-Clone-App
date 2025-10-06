@@ -2,9 +2,26 @@ import { axiosClient } from '@/config/axios-config';
 import { auth } from '@/config/firebase-config';
 import { API_ROUTES } from '@/lib/constants/api-routes';
 import type { UpdateUser } from '@/types/update-user';
+import type { User } from '@/types/user';
 
 class UserService {
-  async updateProfile(data: Partial<UpdateUser>) {
+  async getUserInfo(): Promise<User> {
+    const user = auth.currentUser;
+    if (!user) throw new Error('User not logged in');
+
+    const idToken = await user.getIdToken();
+
+    const response = await axiosClient.get(API_ROUTES.USER_PROFILE, {
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+
+    return response.data;
+  }
+
+  async updateProfile(data: Partial<UpdateUser>): Promise<User> {
     const user = auth.currentUser;
     if (!user) throw new Error('User not logged in');
 
@@ -33,9 +50,10 @@ class UserService {
 
     return {
       id: user.uid,
-      username: response.data.username,
-      email: user.email || null,
-      photoURL: response.data.photoURL || null,
+      firstName: response.data.firstName,
+      lastName: response.data.lastName,
+      email: response.data.email,
+      photoURL: response.data.photoUrl || null,
     };
   }
 }

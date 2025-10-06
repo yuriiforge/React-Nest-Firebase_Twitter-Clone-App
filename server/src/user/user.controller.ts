@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Put,
   Req,
   UploadedFile,
@@ -17,6 +18,14 @@ import { type Express } from 'express';
 @Controller('users')
 export class UserController {
   constructor(private userService: UserService) {}
+
+  @UseGuards(FirebaseAuthGuard)
+  @Get()
+  async getUserInfo(@Req() req: RequestWithUser) {
+    const uid = req.user.uid;
+
+    return this.userService.findUserById(uid);
+  }
 
   @UseGuards(FirebaseAuthGuard)
   @Put()

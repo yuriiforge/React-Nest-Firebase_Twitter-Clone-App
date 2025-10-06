@@ -81,7 +81,14 @@ export class UserService {
     return updatedUser;
   }
 
-  async findUserById(userId: string) {}
+  async findUserById(userId: string): Promise<User | null> {
+    const user = await this.usersRepo.findById(userId);
+
+    if (!user)
+      throw new NotFoundException(`User with id ${userId} does not exist`);
+
+    return user;
+  }
 
   async deleteUser(userId: string) {}
 
