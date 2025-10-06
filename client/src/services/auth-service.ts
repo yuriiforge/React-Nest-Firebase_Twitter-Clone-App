@@ -63,7 +63,7 @@ class AuthService {
 
     return {
       id: user.uid,
-      username: profile.username || '',
+      username: profile.name + ' ' + (profile.surname || ''),
       email: user.email || null,
       photoURL: profile.photoURL || null,
     };
