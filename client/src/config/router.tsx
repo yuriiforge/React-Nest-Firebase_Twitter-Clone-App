@@ -1,4 +1,6 @@
 import Layout from '@/components/layout/base-layout';
+import PrivateRoute from '@/components/private-route';
+import PublicRoute from '@/components/public-route';
 import { ROUTES } from '@/lib/constants/routes';
 import FeedPage from '@/pages/feed/feed';
 import HomePage from '@/pages/Home';
@@ -17,17 +19,29 @@ export const router = createBrowserRouter([
       },
       {
         path: ROUTES.FEED,
-        element: <FeedPage />,
+        element: (
+          <PrivateRoute>
+            <FeedPage />
+          </PrivateRoute>
+        ),
       },
     ],
   },
 
   {
     path: ROUTES.LOGIN,
-    element: <LoginPage />,
+    element: (
+      <PublicRoute>
+        <LoginPage />
+      </PublicRoute>
+    ),
   },
   {
     path: ROUTES.REGISTER,
-    element: <RegisterPage />,
+    element: (
+      <PublicRoute>
+        <RegisterPage />
+      </PublicRoute>
+    ),
   },
 ]);
