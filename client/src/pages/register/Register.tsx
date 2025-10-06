@@ -11,7 +11,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FcGoogle } from 'react-icons/fc';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Link, useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
@@ -37,12 +36,6 @@ const RegisterPage = () => {
 
   const onSubmit = async (data: RegisterSchema) => {
     const user = await authService.register(data);
-    setUser(user);
-    navigate(ROUTES.FEED);
-  };
-
-  const onGoogleAuth = async () => {
-    const user = await authService.loginWithGoogle();
     setUser(user);
     navigate(ROUTES.FEED);
   };
@@ -147,23 +140,6 @@ const RegisterPage = () => {
           </Button>
         </form>
       </Form>
-
-      <div className="flex items-center gap-2">
-        <div className="h-px flex-1 bg-gray-700" />
-        <span className="text-xs text-gray-400">OR</span>
-        <div className="h-px flex-1 bg-gray-700" />
-      </div>
-
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full flex items-center justify-center gap-2 bg-gray-600 border-gray-700 text-white hover:bg-gray-700"
-        onClick={onGoogleAuth}
-      >
-        <FcGoogle className="h-5 w-5" />
-        Sign up with Google
-      </Button>
-
       <p className="text-sm text-center text-gray-400">
         Already have an account?{' '}
         <Link
@@ -173,6 +149,11 @@ const RegisterPage = () => {
           Log in
         </Link>
       </p>
+      <div className="flex items-center gap-2">
+        <div className="h-px flex-1 bg-gray-700" />
+        <span className="text-xs text-gray-400">OR</span>
+        <div className="h-px flex-1 bg-gray-700" />
+      </div>
     </AuthLayout>
   );
 };

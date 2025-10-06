@@ -11,6 +11,10 @@ export class UserService {
     @Inject('FIREBASE_APP') private readonly firebaseApp: app.App,
   ) {}
 
+  async findUserByUid(uid: string) {
+    return this.usersRepo.findById(uid);
+  }
+
   async createUser(data: CreateUserDto, uid: string) {
     const existingUser = await this.usersRepo.findByEmail(data.email);
 

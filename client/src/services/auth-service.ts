@@ -25,7 +25,7 @@ class AuthService {
     const user = userCredential.user;
     const idToken = await user.getIdToken();
 
-    await axiosClient.post(API_ROUTES.USERS_PROFILE, data, {
+    await axiosClient.post(API_ROUTES.AUTH, data, {
       headers: {
         Authorization: `Bearer ${idToken}`,
         'Content-Type': 'application/json',
@@ -41,7 +41,28 @@ class AuthService {
   }
 
   async login(data: LoginSchema) {
-    await signInWithEmailAndPassword(auth, data.email, data.password);
+    const userCredential = await signInWithEmailAndPassword(
+      auth,
+      data.email,
+      data.password
+    );
+
+    const user = userCredential.user;
+
+    const idToken = await user.getIdToken();
+
+    const response = await axiosClient.get(`${API_ROUTES.AUTH}/${user.uid}`, {
+      headers: { Authorization: `Bearer ${idToken}` },
+    });
+
+    const profile = response.data;
+
+    return {
+      id: user.uid,
+      username: profile.username || '',
+      email: user.email || null,
+      photoURL: profile.photoURL || null,
+    };
   }
 
   async loginWithGoogle() {
@@ -51,7 +72,7 @@ class AuthService {
     const idToken = await user.getIdToken();
 
     await axiosClient.post(
-      API_ROUTES.USERS_PROFILE,
+      API_ROUTES.AUTH,
       {
         email: user.email,
         name: user.displayName,

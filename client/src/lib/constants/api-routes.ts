@@ -1,3 +1,3 @@
 export const API_ROUTES = {
-  USERS_PROFILE: '/users/register',
+  AUTH: '/auth',
 } as const;

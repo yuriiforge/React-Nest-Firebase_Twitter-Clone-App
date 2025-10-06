@@ -10,14 +10,17 @@ import {
 import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FcGoogle } from 'react-icons/fc';
 import { PasswordInput } from '@/components/ui/password-input';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
 import AuthLayout from '@/components/auth/auth-layout';
 import { loginSchema, type LoginSchema } from './login-schema';
+import { authService } from '@/services/auth-service';
+import { useUserStore } from '@/lib/store/user-store';
 
 const LoginPage = () => {
+  const navigate = useNavigate();
+  const { setUser } = useUserStore();
   const form = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -26,12 +29,10 @@ const LoginPage = () => {
     },
   });
 
-  const onSubmit = (data: LoginSchema) => {
-    console.log('Login data:', data);
-  };
-
-  const handleGoogleAuth = () => {
-    console.log('Google login...');
+  const onSubmit = async (data: LoginSchema) => {
+    const user = await authService.login(data);
+    setUser(user);
+    navigate(ROUTES.FEED);
   };
 
   return (
@@ -80,29 +81,19 @@ const LoginPage = () => {
         </form>
       </Form>
 
-      {/* Divider */}
-      <div className="flex items-center gap-2">
-        <div className="h-px flex-1 bg-gray-700" />
-        <span className="text-xs text-gray-400">OR</span>
-        <div className="h-px flex-1 bg-gray-700" />
-      </div>
-
-      {/* Google Button */}
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full flex items-center justify-center gap-2 bg-gray-600 border-gray-700 text-white hover:bg-gray-700"
-        onClick={handleGoogleAuth}
-      >
-        <FcGoogle className="h-5 w-5" /> Log in with Google
-      </Button>
-
       <p className="text-sm text-center text-gray-400">
         Don’t have an account?{' '}
         <Link to={ROUTES.REGISTER} className="text-blue-400 hover:underline">
           Sign up
         </Link>
       </p>
+
+      {/* Divider */}
+      <div className="flex items-center gap-2">
+        <div className="h-px flex-1 bg-gray-700" />
+        <span className="text-xs text-gray-400">OR</span>
+        <div className="h-px flex-1 bg-gray-700" />
+      </div>
     </AuthLayout>
   );
 };

@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import CustomSignupOptions from './custom-signup-options';
 
 interface AuthLayoutProps {
   title: string;
@@ -13,6 +14,8 @@ const AuthLayout = ({ title, children }: AuthLayoutProps) => {
           {title}
         </h1>
         {children}
+
+        <CustomSignupOptions />
       </div>
     </div>
   );
