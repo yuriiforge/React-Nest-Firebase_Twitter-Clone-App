@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 
 import { UserController } from './user.controller';
 import { UserService } from './user.service';
@@ -7,9 +7,9 @@ import { FirebaseModule } from '../firebase/firebase.module';
 import { AuthModule } from '../auth/auth.module';
 
 @Module({
-  imports: [FirebaseModule, AuthModule],
+  imports: [FirebaseModule, forwardRef(() => AuthModule)],
   providers: [UserService, UserRepository],
   controllers: [UserController],
-  exports: [],
+  exports: [UserService],
 })
 export class UserModule {}

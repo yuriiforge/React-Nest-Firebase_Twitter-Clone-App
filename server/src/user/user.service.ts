@@ -22,7 +22,7 @@ export class UserService {
       throw new ConflictException('User already exists');
     }
 
-    const [name, surname] = (data.username || '')
+    const [name, surname] = (data.name || '')
       .trim()
       .split(' ')
       .reduce(
