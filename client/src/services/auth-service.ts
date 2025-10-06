@@ -51,9 +51,13 @@ class AuthService {
 
     const idToken = await user.getIdToken();
 
-    const response = await axiosClient.get(`${API_ROUTES.AUTH}/${user.uid}`, {
-      headers: { Authorization: `Bearer ${idToken}` },
-    });
+    const response = await axiosClient.post(
+      `${API_ROUTES.AUTH}`,
+      {},
+      {
+        headers: { Authorization: `Bearer ${idToken}` },
+      }
+    );
 
     const profile = response.data;
 
