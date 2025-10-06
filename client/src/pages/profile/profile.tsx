@@ -9,16 +9,19 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { profileSchema, type ProfileSchema } from './profile-schema';
+import { splitUsername } from '@/lib/utils/splitUsername';
 
 const ProfilePage = () => {
   const { user, setUser, clearUser } = useUserStore();
   const [isSaving, setIsSaving] = useState(false);
 
+  const [firstName, lastName] = splitUsername(user?.username as string);
+
   const { handleSubmit, control, watch } = useForm<ProfileSchema>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      firstName: '',
-      lastName: '',
+      firstName,
+      lastName,
       photo: undefined,
     },
   });
