@@ -11,7 +11,6 @@ const CustomSignupOptions = () => {
   const onGoogleAuth = async () => {
     try {
       const user = await authService.loginWithGoogle();
-      console.log('Logged in user:', user);
       setUser(user);
       navigate(ROUTES.FEED);
     } catch (error) {

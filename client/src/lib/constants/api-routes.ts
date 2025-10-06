@@ -1,5 +1,5 @@
 export const API_ROUTES = {
   AUTH: '/auth',
 
-  USER_PROFILE: '/user/profile',
+  USER_PROFILE: '/users',
 } as const;

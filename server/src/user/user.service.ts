@@ -1,8 +1,14 @@
-import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { UserRepository } from './user.repository';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { app } from 'firebase-admin';
+import { User } from './entities/user.entity';
 
 @Injectable()
 export class UserService {
@@ -15,30 +21,20 @@ export class UserService {
     return this.usersRepo.findById(uid);
   }
 
-  async createUser(data: CreateUserDto, uid: string) {
+  async createUser(data: CreateUserDto, uid: string): Promise<User> {
     const existingUser = await this.usersRepo.findByEmail(data.email);
 
     if (existingUser) {
       throw new ConflictException('User already exists');
     }
 
-    const [name, surname] = (data.name || '')
-      .trim()
-      .split(' ')
-      .reduce(
-        (acc, word, index) => {
-          if (index === 0) acc[0] = word;
-          else acc[1] += (acc[1] ? ' ' : '') + word;
-          return acc;
-        },
-        ['', ''],
-      );
+    const { firstName, lastName } = this.extractNameParts(data.name);
 
     const userProfile = {
       id: uid,
       email: data.email,
-      name: name,
-      surname: surname,
+      firstName,
+      lastName,
       photoURL: data.photoURL || null,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -49,9 +45,65 @@ export class UserService {
     return userProfile;
   }
 
-  async updateUser(data: UpdateUserDto) {}
+  async updateUser(
+    userId: string,
+    data?: UpdateUserDto,
+    file?: Express.Multer.File,
+  ): Promise<User> {
+    const user = await this.usersRepo.findById(userId);
+
+    if (!user) {
+      throw new NotFoundException(`User with id ${userId} do not exists`);
+    }
+
+    let photoURL = user.photoURL;
+
+    if (file) {
+      const storageRef = this.firebaseApp
+        .storage()
+        .bucket()
+        .file(`users/${userId}/${file.originalname}`);
+      await storageRef.save(file.buffer, { contentType: file.mimetype });
+
+      await storageRef.makePublic();
+      photoURL = storageRef.publicUrl();
+    }
+
+    const updatedUser = {
+      ...user,
+      firstName: data?.firstName ?? user.firstName,
+      lastName: data?.lastName ?? user.lastName,
+      photoURL: file ? photoURL : user.photoURL,
+    };
+
+    await this.usersRepo.update(userId, updatedUser);
+
+    return updatedUser;
+  }
 
   async findUserById(userId: string) {}
 
   async deleteUser(userId: string) {}
+
+  private extractNameParts(fullName: string): {
+    firstName: string;
+    lastName: string;
+  } {
+    const normalizedName = fullName.trim().replace(/\s+/g, ' ');
+
+    const parts = normalizedName.split(' ');
+
+    if (parts.length < 2) {
+      return {
+        firstName: parts[0] || '',
+        lastName: parts.length === 1 ? parts[0] : '',
+      };
+    }
+
+    const lastName = parts[parts.length - 1];
+
+    const firstName = parts.slice(0, parts.length - 1).join(' ');
+
+    return { firstName, lastName };
+  }
 }

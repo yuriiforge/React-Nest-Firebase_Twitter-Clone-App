@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useUserStore } from '@/lib/store/user-store';
 import { authService } from '@/services/auth-service';
 import { Button } from '@/components/ui/button';
@@ -13,11 +12,15 @@ import { splitUsername } from '@/lib/utils/splitUsername';
 
 const ProfilePage = () => {
   const { user, setUser, clearUser } = useUserStore();
-  const [isSaving, setIsSaving] = useState(false);
 
   const [firstName, lastName] = splitUsername(user?.username as string);
 
-  const { handleSubmit, control, watch } = useForm<ProfileSchema>({
+  const {
+    handleSubmit,
+    control,
+    formState: { isSubmitting },
+    watch,
+  } = useForm<ProfileSchema>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       firstName,
@@ -31,10 +34,9 @@ const ProfilePage = () => {
   if (!user) return <div>Please log in to view profile</div>;
 
   const onSubmit = async (data: ProfileSchema) => {
-    setIsSaving(true);
     const updatedUser = await userService.updateProfile(data);
+    console.log(updatedUser);
     setUser(updatedUser);
-    setIsSaving(false);
   };
 
   const handleLogout = async () => {
@@ -62,11 +64,11 @@ const ProfilePage = () => {
                 <AvatarImage src={user.photoURL} alt={user.username!} />
               ) : (
                 <AvatarFallback>
-                  {user
-                    .username!.split(' ')
+                  {(user.username ?? '')
+                    .split(' ')
                     .map((n) => n[0])
                     .join('')
-                    .toUpperCase()}
+                    .toUpperCase() || '??'}
                 </AvatarFallback>
               )}
             </Avatar>
@@ -121,9 +123,9 @@ const ProfilePage = () => {
         <Button
           className="bg-blue-400 hover:bg-blue-600 "
           onClick={handleSubmit(onSubmit)}
-          disabled={isSaving}
+          disabled={isSubmitting}
         >
-          {isSaving ? 'Saving...' : 'Save Changes'}
+          {isSubmitting ? 'Saving...' : 'Save Changes'}
         </Button>
         <Button variant="secondary" onClick={handleLogout}>
           Logout

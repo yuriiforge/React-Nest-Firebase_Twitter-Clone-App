@@ -11,14 +11,18 @@ export class UserRepository {
     this.collection = firebaseApp.firestore().collection('users');
   }
 
-  async findById(userId: string) {
+  async findById(userId: string): Promise<User | null> {
     const doc = await this.collection.doc(userId).get();
-    return doc.exists ? { id: doc.id, ...doc.data() } : null;
+    return doc.exists
+      ? { id: doc.id, ...(doc.data() as Omit<User, 'id'>) }
+      : null;
   }
 
-  async findByEmail(email: string) {
+  async findByEmail(email: string): Promise<User | null> {
     const doc = await this.collection.doc(email).get();
-    return doc.exists ? { id: doc.id, ...doc.data() } : null;
+    return doc.exists
+      ? { id: doc.id, ...(doc.data() as Omit<User, 'id'>) }
+      : null;
   }
 
   async create(userId: string, data: User) {
