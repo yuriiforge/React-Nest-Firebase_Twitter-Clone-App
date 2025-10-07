@@ -6,14 +6,22 @@ import type { RegisterSchema } from '@/pages/register/register-schema';
 import { FirebaseError } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
-  EmailAuthProvider,
-  linkWithCredential,
   RecaptchaVerifier,
   signInWithEmailAndPassword,
   signInWithPhoneNumber,
   signInWithPopup,
   signOut,
 } from 'firebase/auth';
+
+type RegisterJsonPayload = {
+  email: string;
+  password: string;
+  name: string;
+  authMethod: 'email';
+  photoURL?: string | null;
+};
+
+type RegisterFormDataPayload = FormData;
 
 class AuthService {
   constructor() {}
@@ -29,16 +37,28 @@ class AuthService {
       const user = userCredential.user;
       const idToken = await user.getIdToken();
 
-      const response = await axiosClient.post(
-        API_ROUTES.AUTH,
-        { ...data, authMethod: 'email' },
-        {
-          headers: {
-            Authorization: `Bearer ${idToken}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+      let payload: RegisterJsonPayload | RegisterFormDataPayload;
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${idToken}`,
+      };
+
+      if (data.avatar instanceof File) {
+        const formData = new FormData();
+        formData.append('email', data.email);
+        formData.append('name', data.name);
+        formData.append('authMethod', 'email');
+        formData.append('photo', data.avatar);
+
+        payload = formData;
+        headers['Content-Type'] = 'multipart/form-data';
+      } else {
+        payload = { ...data, authMethod: 'email' };
+        headers['Content-Type'] = 'application/json';
+      }
+
+      const response = await axiosClient.post(API_ROUTES.AUTH, payload, {
+        headers,
+      });
 
       return {
         id: user.uid,
@@ -51,32 +71,9 @@ class AuthService {
     } catch (err: unknown) {
       if (err instanceof FirebaseError) {
         if (err.code === 'auth/email-already-in-use') {
-          const currentUser = auth.currentUser;
-
-          if (currentUser) {
-            const credential = EmailAuthProvider.credential(
-              data.email,
-              data.password
-            );
-            await linkWithCredential(currentUser, credential);
-
-            const idToken = await currentUser.getIdToken();
-
-            const response = await axiosClient.put(
-              API_ROUTES.USER_PROFILE,
-              { authMethod: ['google', 'email'] },
-              {
-                headers: {
-                  Authorization: `Bearer ${idToken}`,
-                  'Content-Type': 'application/json',
-                },
-              }
-            );
-
-            return response;
-          } else {
-            throw new Error('Email already in use. Please login with Google.');
-          }
+          throw new Error(
+            'Email already in use. Please sign in with that account.'
+          );
         }
       }
       throw err;

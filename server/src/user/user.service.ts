@@ -22,7 +22,11 @@ export class UserService {
     return this.usersRepo.findById(uid);
   }
 
-  async createUser(data: CreateUserDto, uid: string): Promise<User> {
+  async createUser(
+    data: CreateUserDto,
+    uid: string,
+    file?: Express.Multer.File,
+  ): Promise<User> {
     const existingUser = await this.usersRepo.findByEmail(data.email);
 
     if (existingUser) {
@@ -31,12 +35,28 @@ export class UserService {
 
     const { firstName, lastName } = this.extractNameParts(data.name);
 
+    let photoURL: string | null = null;
+
+    if (file) {
+      const storageRef = this.firebaseApp
+        .storage()
+        .bucket()
+        .file(`users/${uid}/${file.originalname}`);
+
+      await storageRef.save(file.buffer, { contentType: file.mimetype });
+      await storageRef.makePublic();
+
+      photoURL = storageRef.publicUrl();
+    } else if (typeof data.photo === 'string') {
+      photoURL = data.photo;
+    }
+
     const userProfile = {
       id: uid,
       email: data.email,
       firstName,
       lastName,
-      photoURL: data.photoURL || null,
+      photoURL,
       authMethod: [data.authMethod],
       createdAt: new Date(),
       updatedAt: new Date(),

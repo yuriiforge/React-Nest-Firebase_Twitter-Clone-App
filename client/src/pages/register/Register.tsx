@@ -26,7 +26,7 @@ const RegisterPage = () => {
   const form = useForm<RegisterSchema>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      username: '',
+      name: '',
       email: '',
       avatar: undefined,
       password: '',
@@ -46,7 +46,7 @@ const RegisterPage = () => {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
             control={form.control}
-            name="username"
+            name="name"
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-gray-300">Username</FormLabel>
