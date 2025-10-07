@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { profileSchema, type ProfileSchema } from './profile-schema';
 import DeleteAccountButton from '@/components/profile/delete-account-button';
+import PasswordActions from '@/components/profile/password-actions';
 
 const ProfilePage = () => {
   const { user, setUser, clearUser } = useUserStore();
@@ -41,7 +42,7 @@ const ProfilePage = () => {
     await authService.logout();
     clearUser();
   };
-
+  console.log(user);
   return (
     <div className="max-w-3xl mx-auto p-6 flex flex-col gap-6">
       <h1 className="text-3xl font-bold">Your Profile</h1>
@@ -113,6 +114,9 @@ const ProfilePage = () => {
           disabled
         />
       </div>
+
+      {/* Password Interactions */}
+      {!user.authMethod.includes('google') && <PasswordActions />}
 
       {/* Actions */}
       <div className="flex justify-between items-center mt-4">

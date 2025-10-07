@@ -15,6 +15,8 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { type RequestWithUser } from '../auth/types/request-with-user';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { type Express } from 'express';
+import { UserResponseDto } from './dto/user-response.dto';
+import { plainToInstance } from 'class-transformer';
 
 @Controller('users')
 export class UserController {
@@ -22,10 +24,17 @@ export class UserController {
 
   @UseGuards(FirebaseAuthGuard)
   @Get()
-  async getUserInfo(@Req() req: RequestWithUser) {
+  async getUserInfo(
+    @Req() req: RequestWithUser,
+  ): Promise<UserResponseDto | null> {
     const uid = req.user.uid;
 
-    return this.userService.findUserById(uid);
+    const user = await this.userService.findUserById(uid);
+    if (!user) return null;
+
+    return plainToInstance(UserResponseDto, user, {
+      excludeExtraneousValues: true,
+    });
   }
 
   @UseGuards(FirebaseAuthGuard)
@@ -35,10 +44,14 @@ export class UserController {
     @Body() data: UpdateUserDto,
     @Req() req: RequestWithUser,
     @UploadedFile() photo?: Express.Multer.File,
-  ) {
+  ): Promise<UserResponseDto> {
     const uid = req.user.uid;
 
-    return this.userService.updateUser(uid, data, photo);
+    const updatedUser = await this.userService.updateUser(uid, data, photo);
+
+    return plainToInstance(UserResponseDto, updatedUser, {
+      excludeExtraneousValues: true,
+    });
   }
 
   @UseGuards(FirebaseAuthGuard)

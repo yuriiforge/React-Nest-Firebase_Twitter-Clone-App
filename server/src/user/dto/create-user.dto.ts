@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsOptional, IsString } from 'class-validator';
+import { type AuthMethods } from '../../auth/types/auth-methods';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'john@doe.com' })
@@ -14,4 +15,8 @@ export class CreateUserDto {
   @IsOptional()
   @IsString()
   photoURL?: string;
+
+  @ApiProperty({ example: 'email' })
+  @IsString()
+  authMethod: AuthMethods;
 }

@@ -3,6 +3,11 @@ import { auth } from '@/config/firebase-config';
 import { API_ROUTES } from '@/lib/constants/api-routes';
 import type { UpdateUser } from '@/types/update-user';
 import type { User } from '@/types/user';
+import {
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
+} from 'firebase/auth';
 
 class UserService {
   async getUserInfo(): Promise<User> {
@@ -54,6 +59,7 @@ class UserService {
       lastName: response.data.lastName,
       email: response.data.email,
       photoURL: response.data.photoUrl || null,
+      authMethod: response.data.authMethod,
     };
   }
 
@@ -70,7 +76,53 @@ class UserService {
       },
     });
 
+    await user.delete();
+
     return response.data;
+  }
+
+  async changePassword(data: { currentPassword: string; newPassword: string }) {
+    const user = auth.currentUser;
+
+    if (!user || !user.email) {
+      throw new Error('No authenticated user');
+    }
+
+    try {
+      const credential = EmailAuthProvider.credential(
+        user.email,
+        data.currentPassword
+      );
+
+      await reauthenticateWithCredential(user, credential);
+
+      await updatePassword(user, data.newPassword);
+
+      return { success: true };
+    } catch (error: unknown) {
+      console.error('Error changing password:', error);
+
+      if (typeof error === 'object' && error !== null && 'code' in error) {
+        const err = error as { code: string; message?: string };
+
+        if (err.code === 'auth/wrong-password') {
+          throw new Error('Incorrect current password');
+        }
+
+        if (err.code === 'auth/weak-password') {
+          throw new Error('Password is too weak');
+        }
+
+        if (err.code === 'auth/requires-recent-login') {
+          throw new Error('Please log in again before changing your password');
+        }
+
+        throw new Error(err.message || 'Failed to change password');
+      }
+
+      // Fallback for any other error type
+      throw new Error('Unexpected error while changing password');
+    }
   }
 }
 

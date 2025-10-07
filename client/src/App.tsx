@@ -12,7 +12,7 @@ function App() {
     const unsubscribe = auth.onAuthStateChanged(async (firebaseUser) => {
       if (firebaseUser) {
         const response = await userService.getUserInfo();
-
+        console.log(response);
         setUser(response);
       } else {
         clearUser();

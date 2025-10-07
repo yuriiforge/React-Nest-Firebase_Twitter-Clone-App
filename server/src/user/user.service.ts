@@ -2,6 +2,7 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { UserRepository } from './user.repository';
@@ -36,6 +37,7 @@ export class UserService {
       firstName,
       lastName,
       photoURL: data.photoURL || null,
+      authMethod: [data.authMethod],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -59,14 +61,17 @@ export class UserService {
     let photoURL = user.photoURL;
 
     if (file) {
-      const storageRef = this.firebaseApp
-        .storage()
-        .bucket()
-        .file(`users/${userId}/${file.originalname}`);
-      await storageRef.save(file.buffer, { contentType: file.mimetype });
-
-      await storageRef.makePublic();
-      photoURL = storageRef.publicUrl();
+      try {
+        const storageRef = this.firebaseApp
+          .storage()
+          .bucket()
+          .file(`users/${userId}/${file.originalname}`);
+        await storageRef.save(file.buffer, { contentType: file.mimetype });
+        await storageRef.makePublic();
+        photoURL = storageRef.publicUrl();
+      } catch (error) {
+        throw new InternalServerErrorException('Failed to upload photo');
+      }
     }
 
     const updatedUser = {
