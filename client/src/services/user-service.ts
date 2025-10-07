@@ -6,6 +6,7 @@ import type { User } from '@/types/user';
 import {
   EmailAuthProvider,
   reauthenticateWithCredential,
+  sendPasswordResetEmail,
   updatePassword,
 } from 'firebase/auth';
 
@@ -122,6 +123,20 @@ class UserService {
 
       // Fallback for any other error type
       throw new Error('Unexpected error while changing password');
+    }
+  }
+
+  async resetPassword(email: string) {
+    try {
+      await sendPasswordResetEmail(auth, email);
+      return true;
+    } catch (err) {
+      console.error('Failed to send password reset email', err);
+
+      let message = 'Failed to send password reset email';
+      if (err instanceof Error) message = err.message;
+
+      throw new Error(message);
     }
   }
 }

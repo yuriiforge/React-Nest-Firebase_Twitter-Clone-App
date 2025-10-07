@@ -17,6 +17,9 @@ import AuthLayout from '@/components/auth/auth-layout';
 import { loginSchema, type LoginSchema } from './login-schema';
 import { authService } from '@/services/auth-service';
 import { useUserStore } from '@/lib/store/user-store';
+import { handleAppError } from '@/lib/utils/handleAppError';
+import toast from 'react-hot-toast';
+import ResetPasswordModal from '@/components/auth/reset-password';
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -30,9 +33,14 @@ const LoginPage = () => {
   });
 
   const onSubmit = async (data: LoginSchema) => {
-    const user = await authService.login(data);
-    setUser(user);
-    navigate(ROUTES.FEED);
+    try {
+      const user = await authService.login(data);
+      setUser(user);
+      toast.success(`Welcome back, ${user.firstName}!`);
+      navigate(ROUTES.FEED);
+    } catch (err: unknown) {
+      handleAppError(err, 'Failed to login');
+    }
   };
 
   return (
@@ -71,6 +79,10 @@ const LoginPage = () => {
               </FormItem>
             )}
           />
+
+          <div className="text-right mt-1">
+            <ResetPasswordModal />
+          </div>
 
           <Button
             type="submit"

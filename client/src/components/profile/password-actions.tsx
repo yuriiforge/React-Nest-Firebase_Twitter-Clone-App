@@ -8,26 +8,35 @@ import {
   passworActionsdSchema,
   type PasswordActionsForm,
 } from '@/lib/schemas/password-actions-schema';
+import toast from 'react-hot-toast';
 
 const PasswordActions = () => {
   const {
     handleSubmit,
     control,
+    reset,
     formState: { isSubmitting },
   } = useForm<PasswordActionsForm>({
     resolver: zodResolver(passworActionsdSchema),
   });
 
   const onSubmit = async (data: PasswordActionsForm) => {
+    const toastId = toast.loading('Updating password...');
+
     try {
       await userService.changePassword({
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
       });
-      alert('Password updated successfully');
+      toast.success('Password updated successfully!', { id: toastId });
+      reset();
     } catch (err) {
       console.error(err);
-      alert('Failed to update password');
+
+      let message = 'Failed to update password';
+      if (err instanceof Error) message = err.message;
+
+      toast.error(message, { id: toastId });
     }
   };
 
@@ -71,7 +80,11 @@ const PasswordActions = () => {
         )}
       />
 
-      <Button type="submit" disabled={isSubmitting} className="w-40">
+      <Button
+        type="submit"
+        disabled={isSubmitting}
+        className="w-40 bg-sky-500 hover:bg-sky-600"
+      >
         {isSubmitting ? 'Updating...' : 'Update Password'}
       </Button>
     </form>

@@ -4,25 +4,42 @@ import { useUserStore } from './lib/store/user-store';
 import { useEffect } from 'react';
 import { auth } from './config/firebase-config';
 import { userService } from './services/user-service';
+import { Toaster, toast } from 'react-hot-toast';
 
 function App() {
   const { setUser, clearUser } = useUserStore();
 
   useEffect(() => {
+    let isInitial = true;
+
     const unsubscribe = auth.onAuthStateChanged(async (firebaseUser) => {
       if (firebaseUser) {
-        const response = await userService.getUserInfo();
-        console.log(response);
-        setUser(response);
+        try {
+          const response = await userService.getUserInfo();
+          setUser(response);
+        } catch (err) {
+          console.error(err);
+          toast.error('Failed to fetch user info');
+        }
       } else {
         clearUser();
+        if (!isInitial) {
+          toast('You have logged out');
+        }
       }
+
+      isInitial = false;
     });
 
     return () => unsubscribe();
   }, [setUser, clearUser]);
 
-  return <RouterProvider router={router} />;
+  return (
+    <>
+      <RouterProvider router={router} />
+      <Toaster position="top-right" reverseOrder={false} />
+    </>
+  );
 }
 
 export default App;

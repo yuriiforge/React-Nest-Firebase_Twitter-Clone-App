@@ -4,6 +4,8 @@ import { useUserStore } from '@/lib/store/user-store';
 import { authService } from '@/services/auth-service';
 import { ROUTES } from '@/lib/constants/routes';
 import { FcGoogle } from 'react-icons/fc';
+import { handleAppError } from '@/lib/utils/handleAppError';
+import toast from 'react-hot-toast';
 
 const CustomSignupOptions = () => {
   const navigate = useNavigate();
@@ -12,9 +14,10 @@ const CustomSignupOptions = () => {
     try {
       const user = await authService.loginWithGoogle();
       setUser(user);
+      toast.success(`Welcome back, ${user.firstName}!`);
       navigate(ROUTES.FEED);
     } catch (error) {
-      console.error('Google auth failed:', error);
+      handleAppError(error, 'Google auth failed');
     }
   };
 

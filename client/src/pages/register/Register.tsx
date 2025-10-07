@@ -19,6 +19,8 @@ import { registerSchema, type RegisterSchema } from './register-schema';
 import ImagePicker from '@/components/ui/image-picker';
 import { authService } from '@/services/auth-service';
 import { useUserStore } from '@/lib/store/user-store';
+import toast from 'react-hot-toast';
+import { handleAppError } from '@/lib/utils/handleAppError';
 
 const RegisterPage = () => {
   const { setUser } = useUserStore();
@@ -35,9 +37,14 @@ const RegisterPage = () => {
   });
 
   const onSubmit = async (data: RegisterSchema) => {
-    const user = await authService.register(data);
-    setUser(user);
-    navigate(ROUTES.FEED);
+    try {
+      const user = await authService.register(data);
+      setUser(user);
+      toast.success(`Welcome, ${user.firstName}!`);
+      navigate(ROUTES.FEED);
+    } catch (err: unknown) {
+      handleAppError(err, 'Failed to register');
+    }
   };
 
   return (
