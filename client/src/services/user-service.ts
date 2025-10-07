@@ -1,8 +1,10 @@
 import { axiosClient } from '@/config/axios-config';
 import { auth } from '@/config/firebase-config';
 import { API_ROUTES } from '@/lib/constants/api-routes';
+import { FirebaseAuthErrors } from '@/types/firebase-auth-errors';
 import type { UpdateUser } from '@/types/update-user';
 import type { User } from '@/types/user';
+import { FirebaseError } from 'firebase/app';
 import {
   EmailAuthProvider,
   reauthenticateWithCredential,
@@ -55,12 +57,8 @@ class UserService {
     });
 
     return {
-      id: user.uid,
-      firstName: response.data.firstName,
-      lastName: response.data.lastName,
-      email: response.data.email,
-      photoURL: response.data.photoUrl || null,
-      authMethod: response.data.authMethod,
+      ...response.data,
+      emailVerified: user.emailVerified,
     };
   }
 
@@ -103,25 +101,24 @@ class UserService {
     } catch (error: unknown) {
       console.error('Error changing password:', error);
 
-      if (typeof error === 'object' && error !== null && 'code' in error) {
+      if (error instanceof FirebaseError) {
         const err = error as { code: string; message?: string };
 
-        if (err.code === 'auth/wrong-password') {
+        if (err.code === FirebaseAuthErrors.WrongPassword) {
           throw new Error('Incorrect current password');
         }
 
-        if (err.code === 'auth/weak-password') {
+        if (err.code === FirebaseAuthErrors.WeakPassword) {
           throw new Error('Password is too weak');
         }
 
-        if (err.code === 'auth/requires-recent-login') {
+        if (err.code === FirebaseAuthErrors.RequiresRecentLogin) {
           throw new Error('Please log in again before changing your password');
         }
 
         throw new Error(err.message || 'Failed to change password');
       }
 
-      // Fallback for any other error type
       throw new Error('Unexpected error while changing password');
     }
   }

@@ -142,8 +142,9 @@ const RegisterPage = () => {
           <Button
             type="submit"
             className="w-full bg-blue-500 hover:bg-blue-600 text-white"
+            disabled={form.formState.isSubmitting}
           >
-            Sign Up
+            {form.formState.isSubmitting ? 'Signing... Up' : 'Sign Up'}
           </Button>
         </form>
       </Form>

@@ -3,10 +3,12 @@ import { auth, googleProvider } from '@/config/firebase-config';
 import { API_ROUTES } from '@/lib/constants/api-routes';
 import type { LoginSchema } from '@/pages/login/login-schema';
 import type { RegisterSchema } from '@/pages/register/register-schema';
+import { FirebaseAuthErrors } from '@/types/firebase-auth-errors';
 import { FirebaseError } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
   RecaptchaVerifier,
+  sendEmailVerification,
   signInWithEmailAndPassword,
   signInWithPhoneNumber,
   signInWithPopup,
@@ -35,6 +37,9 @@ class AuthService {
       );
 
       const user = userCredential.user;
+
+      await sendEmailVerification(user);
+
       const idToken = await user.getIdToken();
 
       let payload: RegisterJsonPayload | RegisterFormDataPayload;
@@ -61,16 +66,12 @@ class AuthService {
       });
 
       return {
-        id: user.uid,
-        firstName: response.data.firstName,
-        lastName: response.data.lastName,
-        email: response.data.email,
-        photoURL: response.data.photoUrl || null,
-        authMethod: response.data.authMethod,
+        ...response.data,
+        emailVerified: user.emailVerified,
       };
     } catch (err: unknown) {
       if (err instanceof FirebaseError) {
-        if (err.code === 'auth/email-already-in-use') {
+        if (err.code === FirebaseAuthErrors.EmailAlreadyInUse) {
           throw new Error(
             'Email already in use. Please sign in with that account.'
           );
@@ -100,12 +101,8 @@ class AuthService {
     );
 
     return {
-      id: user.uid,
-      firstName: response.data.firstName,
-      lastName: response.data.lastName,
-      email: response.data.email,
-      photoURL: response.data.photoUrl || null,
-      authMethod: response.data.authMethod,
+      ...response.data,
+      emailVerified: user.emailVerified,
     };
   }
 
@@ -132,12 +129,8 @@ class AuthService {
     );
 
     return {
-      id: user.uid,
-      firstName: response.data.firstName,
-      lastName: response.data.lastName,
-      email: response.data.email,
-      photoURL: response.data.photoUrl || null,
-      authMethod: response.data.authMethod,
+      ...response.data,
+      emailVerified: user.emailVerified,
     };
   }
 

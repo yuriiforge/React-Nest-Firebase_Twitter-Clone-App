@@ -7,4 +7,5 @@ export interface User {
   lastName: string | null;
   photoURL?: string | null;
   authMethod: AuthMethods;
+  emailVerified: boolean;
 }

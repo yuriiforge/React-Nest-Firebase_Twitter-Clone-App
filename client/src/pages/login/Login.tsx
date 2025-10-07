@@ -87,8 +87,9 @@ const LoginPage = () => {
           <Button
             type="submit"
             className="w-full bg-blue-500 hover:bg-blue-600"
+            disabled={form.formState.isSubmitting}
           >
-            Log In
+            {form.formState.isSubmitting ? 'Logging in...' : 'Log in'}
           </Button>
         </form>
       </Form>

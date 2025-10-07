@@ -15,8 +15,18 @@ function App() {
     const unsubscribe = auth.onAuthStateChanged(async (firebaseUser) => {
       if (firebaseUser) {
         try {
+          await firebaseUser.reload();
+
           const response = await userService.getUserInfo();
-          setUser(response);
+
+          setUser({
+            ...response,
+            emailVerified: firebaseUser.emailVerified,
+          });
+          console.log({
+            ...response,
+            emailVerified: firebaseUser.emailVerified,
+          });
         } catch (err) {
           console.error(err);
           toast.error('Failed to fetch user info');
