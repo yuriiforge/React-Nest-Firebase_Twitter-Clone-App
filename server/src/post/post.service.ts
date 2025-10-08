@@ -10,6 +10,8 @@ import { getStorage } from 'firebase-admin/storage';
 import { Post } from './entities/post';
 import { UserRepository } from '../user/user.repository';
 import { PostWithAuthor } from './entities/post-with-author';
+import { Timestamp } from 'firebase-admin/firestore';
+import { PostResponseDto } from './dto/post-response.dto';
 
 @Injectable()
 export class PostService {
@@ -18,7 +20,7 @@ export class PostService {
     private userRepository: UserRepository,
   ) {}
 
-  async getAllPosts(userId?: string): Promise<PostWithAuthor[]> {
+  async getAllPostsWithAuthors(userId?: string): Promise<PostWithAuthor[]> {
     try {
       const posts = await this.postRepository.findAll(userId);
 
@@ -32,8 +34,7 @@ export class PostService {
             likes: post.likes ?? 0,
             dislikes: post.dislikes ?? 0,
             comments: post.comments ?? 0,
-
-            updatedAt: post.updatedAt?.toDate() ?? new Date(),
+            updatedAt: post.updatedAt.toDate(),
           };
         }),
       );
@@ -45,12 +46,23 @@ export class PostService {
     }
   }
 
+  async getAllPostsOfUser(userId: string): Promise<Post[]> {
+    try {
+      const posts = await this.postRepository.findAll(userId);
+      return posts;
+    } catch (err) {
+      console.error('Failed to fetch user posts:', err);
+      throw new InternalServerErrorException('Could not fetch posts of user');
+    }
+  }
+
   async getPostById(postId: string): Promise<Post | null> {
     try {
       const post = await this.postRepository.findById(postId);
       if (!post) {
         throw new NotFoundException(`Post with ID ${postId} not found`);
       }
+
       return post;
     } catch (err) {
       console.error('Failed to fetch post:', err);

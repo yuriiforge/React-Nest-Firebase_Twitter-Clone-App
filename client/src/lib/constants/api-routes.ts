@@ -1,7 +1,9 @@
 export const API_ROUTES = {
   AUTH: '/auth',
 
-  USER_PROFILE: '/users',
+  MY_PROFILE: '/users/me',
+  USER_PROFILE: (userId: string) => `/users/${userId}`,
+  USER_PROFILE_WITH_POSTS: (userId: string) => `/users/${userId}/details`,
 
   POSTS: '/posts',
   MY_POSTS: '/posts/me',

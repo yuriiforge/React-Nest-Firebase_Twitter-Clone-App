@@ -19,6 +19,7 @@ import { type RequestWithUser } from '../auth/types/request-with-user';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostResponseDto } from './dto/post-response.dto';
 import { plainToInstance } from 'class-transformer';
+import { PostWithAuthorResponseDto } from './dto/post-with-author-response.dto';
 
 @Controller('posts')
 export class PostController {
@@ -39,21 +40,32 @@ export class PostController {
 
   @Get()
   @UseGuards(FirebaseAuthGuard)
-  async getAllPosts(): Promise<PostResponseDto[]> {
-    const posts = await this.postService.getAllPosts();
-    return plainToInstance(PostResponseDto, posts, {
+  async getAllPostsWithAuthors(): Promise<PostWithAuthorResponseDto[]> {
+    const posts = await this.postService.getAllPostsWithAuthors();
+    return plainToInstance(PostWithAuthorResponseDto, posts, {
       excludeExtraneousValues: true,
     });
   }
 
   @Get('me')
   @UseGuards(FirebaseAuthGuard)
-  async getAllUserPosts(
+  async getMyPosts(
     @Req() req: RequestWithUser,
-  ): Promise<PostResponseDto[]> {
+  ): Promise<PostWithAuthorResponseDto[]> {
     const uid = req.user.uid;
-    const posts = await this.postService.getAllPosts(uid);
-    return plainToInstance(PostResponseDto, posts, {
+    const posts = await this.postService.getAllPostsWithAuthors(uid);
+
+    return plainToInstance(PostWithAuthorResponseDto, posts, {
+      excludeExtraneousValues: true,
+    });
+  }
+
+  @Get(':id')
+  @UseGuards(FirebaseAuthGuard)
+  async getPost(@Param('id') postId: string): Promise<PostResponseDto> {
+    const post = await this.postService.getPostById(postId);
+
+    return plainToInstance(PostResponseDto, post, {
       excludeExtraneousValues: true,
     });
   }

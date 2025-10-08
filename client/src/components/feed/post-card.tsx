@@ -1,12 +1,21 @@
 import { FaComment } from 'react-icons/fa';
 import { AiFillLike, AiFillDislike } from 'react-icons/ai';
 import type { PostWithAuthor } from '@/types/post';
+import { useNavigate } from 'react-router';
+import { Button } from '../ui/button';
+import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
 
 interface PostCardProps {
   post: PostWithAuthor;
 }
 
 export const PostCard = ({ post }: PostCardProps) => {
+  const navigate = useNavigate();
+
+  const onPostSelect = (postId: string) => {
+    navigate(`/posts/${postId}`);
+  };
+
   return (
     <div className="bg-gray-800 text-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
       <div className="flex items-center gap-3 mb-2">
@@ -17,7 +26,9 @@ export const PostCard = ({ post }: PostCardProps) => {
         />
         <div>
           <p className="font-semibold">{post.author}</p>
-          <p className="text-xs text-gray-400">{post.updatedAt}</p>
+          <p className="text-xs text-gray-400">
+            {formatTimeAgo(post.updatedAt)}
+          </p>
         </div>
       </div>
 
@@ -33,6 +44,12 @@ export const PostCard = ({ post }: PostCardProps) => {
         <div className="flex items-center gap-1 hover:text-blue-400 cursor-pointer">
           <FaComment /> {post.comments ?? 0}
         </div>
+        <Button
+          className="bg-blue-500 hover:bg-blue-700"
+          onClick={() => onPostSelect(post.id)}
+        >
+          View details
+        </Button>
       </div>
     </div>
   );

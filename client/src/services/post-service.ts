@@ -35,14 +35,14 @@ class PostService {
         Authorization: `Bearer ${idToken}`,
       },
     });
-
+    console.log(response.data);
     return response.data;
   }
 
-  async getPosts() {
+  async getPostsOfUser(userId: string) {
     const idToken = await FirebaseAuthService.getIdToken();
 
-    const response = await axiosClient.get(API_ROUTES.POSTS, {
+    const response = await axiosClient.get(API_ROUTES.POSTS_WITH_ID(userId), {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${idToken}`,
@@ -52,16 +52,16 @@ class PostService {
     return response.data;
   }
 
-  async getPostById() {
+  async getPostById(postId: string) {
     const idToken = await FirebaseAuthService.getIdToken();
 
-    const response = await axiosClient.get(API_ROUTES.POSTS, {
+    const response = await axiosClient.get(API_ROUTES.POSTS_WITH_ID(postId), {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${idToken}`,
       },
     });
-
+    console.log(response.data);
     return response.data;
   }
 

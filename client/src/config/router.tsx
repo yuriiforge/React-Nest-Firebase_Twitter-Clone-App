@@ -5,8 +5,10 @@ import { ROUTES } from '@/lib/constants/routes';
 import FeedPage from '@/pages/feed/feed';
 import HomePage from '@/pages/Home';
 import LoginPage from '@/pages/login/Login';
+import PostDetailsPage from '@/pages/post-details/PostDetails';
 import ProfilePage from '@/pages/profile/profile';
 import RegisterPage from '@/pages/register/Register';
+import UserProfilePage from '@/pages/users/user-profile';
 import { createBrowserRouter } from 'react-router';
 
 export const router = createBrowserRouter([
@@ -31,6 +33,22 @@ export const router = createBrowserRouter([
         element: (
           <PrivateRoute>
             <ProfilePage />
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: ROUTES.USER_PROFILE_PATTERN,
+        element: (
+          <PrivateRoute>
+            <UserProfilePage />
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: ROUTES.POST_DETAILS_PATTERN,
+        element: (
+          <PrivateRoute>
+            <PostDetailsPage />
           </PrivateRoute>
         ),
       },

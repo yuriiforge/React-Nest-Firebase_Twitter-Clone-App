@@ -1,3 +1,5 @@
+import { Timestamp } from 'firebase-admin/firestore';
+
 export interface PostWithAuthor {
   id: string;
   title: string;
@@ -5,7 +7,7 @@ export interface PostWithAuthor {
   likes: number;
   dislikes: number;
   comments: number;
-  updatedAt: Date;
+  updatedAt: Timestamp | Date;
 
   author: string;
   avatar: string;

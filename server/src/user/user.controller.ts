@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Param,
   Put,
   Req,
   UploadedFile,
@@ -17,13 +18,18 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { type Express } from 'express';
 import { UserResponseDto } from './dto/user-response.dto';
 import { plainToInstance } from 'class-transformer';
+import { PostService } from '../post/post.service';
+import { PostResponseDto } from '../post/dto/post-response.dto';
 
 @Controller('users')
 export class UserController {
-  constructor(private userService: UserService) {}
+  constructor(
+    private userService: UserService,
+    private postService: PostService,
+  ) {}
 
   @UseGuards(FirebaseAuthGuard)
-  @Get()
+  @Get('me')
   async getUserInfo(
     @Req() req: RequestWithUser,
   ): Promise<UserResponseDto | null> {
@@ -33,6 +39,26 @@ export class UserController {
     if (!user) return null;
 
     return plainToInstance(UserResponseDto, user, {
+      excludeExtraneousValues: true,
+    });
+  }
+
+  @Get(':id')
+  @UseGuards(FirebaseAuthGuard)
+  async getUserById(@Param('id') userId: string) {
+    const user = await this.userService.findUserById(userId);
+
+    return plainToInstance(UserResponseDto, user, {
+      excludeExtraneousValues: true,
+    });
+  }
+
+  @Get(':id/posts')
+  @UseGuards(FirebaseAuthGuard)
+  async getPostsOfUser(@Param('id') userId: string) {
+    const posts = await this.postService.getAllPostsOfUser(userId);
+
+    return plainToInstance(PostResponseDto, posts, {
       excludeExtraneousValues: true,
     });
   }

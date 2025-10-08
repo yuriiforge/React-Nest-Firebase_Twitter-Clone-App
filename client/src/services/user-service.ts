@@ -11,15 +11,26 @@ import {
   sendPasswordResetEmail,
   updatePassword,
 } from 'firebase/auth';
+import FirebaseAuthService from './firebase-auth-service';
 
 class UserService {
   async getUserInfo(): Promise<User> {
-    const user = auth.currentUser;
-    if (!user) throw new Error('User not logged in');
+    const idToken = await FirebaseAuthService.getIdToken();
 
-    const idToken = await user.getIdToken();
+    const response = await axiosClient.get(API_ROUTES.MY_PROFILE, {
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+        'Content-Type': 'multipart/form-data',
+      },
+    });
 
-    const response = await axiosClient.get(API_ROUTES.USER_PROFILE, {
+    return response.data;
+  }
+
+  async getUserById(userId: string): Promise<User> {
+    const idToken = await FirebaseAuthService.getIdToken();
+
+    const response = await axiosClient.get(API_ROUTES.USER_PROFILE(userId), {
       headers: {
         Authorization: `Bearer ${idToken}`,
         'Content-Type': 'multipart/form-data',
@@ -49,7 +60,7 @@ class UserService {
       formData.append('photo', data.photo, data.photo.name);
     }
 
-    const response = await axiosClient.put(API_ROUTES.USER_PROFILE, formData, {
+    const response = await axiosClient.put(API_ROUTES.MY_PROFILE, formData, {
       headers: {
         Authorization: `Bearer ${idToken}`,
         'Content-Type': 'multipart/form-data',
@@ -68,7 +79,7 @@ class UserService {
 
     const idToken = await user.getIdToken();
 
-    const response = await axiosClient.delete(API_ROUTES.USER_PROFILE, {
+    const response = await axiosClient.delete(API_ROUTES.MY_PROFILE, {
       headers: {
         Authorization: `Bearer ${idToken}`,
         'Content-Type': 'multipart/form-data',

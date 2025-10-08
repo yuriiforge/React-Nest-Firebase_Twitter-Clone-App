@@ -1,5 +1,4 @@
-import { Expose } from 'class-transformer';
-import { Timestamp } from 'firebase-admin/firestore';
+import { Expose, Type } from 'class-transformer';
 
 export class PostResponseDto {
   @Expose()
@@ -15,13 +14,8 @@ export class PostResponseDto {
   photoUrl?: string;
 
   @Expose()
+  @Type(() => Date)
   updatedAt: Date;
-
-  @Expose()
-  author: string;
-
-  @Expose()
-  avatar: string;
 
   @Expose()
   likes: number;
