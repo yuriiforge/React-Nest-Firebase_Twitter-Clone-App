@@ -1,16 +1,9 @@
 import { FaComment } from 'react-icons/fa';
 import { AiFillLike, AiFillDislike } from 'react-icons/ai';
+import type { PostWithAuthor } from '@/types/post';
 
 interface PostCardProps {
-  post: {
-    id: string;
-    author: string;
-    avatar: string;
-    content: string;
-    likes: number;
-    comments: number;
-    timestamp: string;
-  };
+  post: PostWithAuthor;
 }
 
 export const PostCard = ({ post }: PostCardProps) => {
@@ -24,21 +17,21 @@ export const PostCard = ({ post }: PostCardProps) => {
         />
         <div>
           <p className="font-semibold">{post.author}</p>
-          <p className="text-xs text-gray-400">{post.timestamp}</p>
+          <p className="text-xs text-gray-400">{post.updatedAt}</p>
         </div>
       </div>
 
-      <p className="mb-3">{post.content}</p>
+      <p className="mb-3">{post.title}</p>
 
       <div className="flex gap-4 text-gray-300">
         <div className="flex items-center gap-1 hover:text-amber-400 cursor-pointer">
-          <AiFillLike /> {post.likes}
+          <AiFillLike /> {post.likes ?? 0}
         </div>
         <div className="flex items-center gap-1 hover:text-amber-500 cursor-pointer">
-          <AiFillDislike /> {post.likes}
+          <AiFillDislike /> {post.dislikes ?? 0}
         </div>
         <div className="flex items-center gap-1 hover:text-blue-400 cursor-pointer">
-          <FaComment /> {post.comments}
+          <FaComment /> {post.comments ?? 0}
         </div>
       </div>
     </div>

@@ -1,0 +1,120 @@
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
+import { PostRepository } from './post.repository';
+import { CreatePostDto } from './dto/create-post.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
+import { getStorage } from 'firebase-admin/storage';
+import { Post } from './entities/post';
+import { UserRepository } from '../user/user.repository';
+import { PostWithAuthor } from './entities/post-with-author';
+
+@Injectable()
+export class PostService {
+  constructor(
+    private postRepository: PostRepository,
+    private userRepository: UserRepository,
+  ) {}
+
+  async getAllPosts(userId?: string): Promise<PostWithAuthor[]> {
+    try {
+      const posts = await this.postRepository.findAll(userId);
+
+      const enrichedPosts = await Promise.all(
+        posts.map(async (post) => {
+          const user = await this.userRepository.findById(post.userId);
+          return {
+            ...post,
+            author: user ? `${user.firstName} ${user.lastName}` : 'Unknown',
+            avatar: user?.photoURL ?? '/default-avatar.png',
+            likes: post.likes ?? 0,
+            dislikes: post.dislikes ?? 0,
+            comments: post.comments ?? 0,
+
+            updatedAt: post.updatedAt?.toDate() ?? new Date(),
+          };
+        }),
+      );
+
+      return enrichedPosts;
+    } catch (err) {
+      console.error('Failed to fetch post:', err);
+      throw new InternalServerErrorException('Could not fetch all posts');
+    }
+  }
+
+  async getPostById(postId: string): Promise<Post | null> {
+    try {
+      const post = await this.postRepository.findById(postId);
+      if (!post) {
+        throw new NotFoundException(`Post with ID ${postId} not found`);
+      }
+      return post;
+    } catch (err) {
+      console.error('Failed to fetch post:', err);
+      throw new InternalServerErrorException('Could not fetch the post');
+    }
+  }
+
+  async createPost(userId: string, data: CreatePostDto): Promise<Post> {
+    try {
+      let photoUrl: string | null = null;
+
+      if (data.photo) {
+        const bucket = getStorage().bucket();
+        const filename = `posts/${Date.now()}_${data.photo.originalname}`;
+        const file = bucket.file(filename);
+
+        await file.save(data.photo.buffer, {
+          contentType: data.photo.mimetype,
+          public: true,
+        });
+
+        photoUrl = `https://storage.googleapis.com/${bucket.name}/${filename}`;
+      }
+
+      const newPost = {
+        title: data.title,
+        description: data.description,
+        userId,
+        photoUrl: photoUrl || null,
+        likes: 0,
+        dislikes: 0,
+        comments: 0,
+      };
+
+      return await this.postRepository.create(newPost);
+    } catch (err) {
+      console.error('Failed to create post:', err);
+      throw new InternalServerErrorException('Could not create post');
+    }
+  }
+
+  async updatePost(postId: string, data: UpdatePostDto) {
+    try {
+      const existingPost = await this.postRepository.findById(postId);
+      if (!existingPost) {
+        throw new NotFoundException(`Post with ID ${postId} not found`);
+      }
+
+      await this.postRepository.update(postId, data);
+
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to update post:', err);
+      throw new InternalServerErrorException('Could not update post');
+    }
+  }
+
+  async deletePost(postId: string) {
+    try {
+      await this.postRepository.delete(postId);
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to delete post:', err);
+      throw new InternalServerErrorException('Could not delete post');
+    }
+  }
+}

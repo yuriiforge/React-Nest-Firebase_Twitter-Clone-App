@@ -10,6 +10,6 @@ import { AuthModule } from '../auth/auth.module';
   imports: [FirebaseModule, forwardRef(() => AuthModule)],
   providers: [UserService, UserRepository],
   controllers: [UserController],
-  exports: [UserService],
+  exports: [UserService, UserRepository],
 })
 export class UserModule {}
