@@ -28,4 +28,10 @@ export class PostResponseDto {
 
   @Expose()
   comments: number;
+
+  @Expose()
+  likedBy: string[];
+
+  @Expose()
+  dislikedBy: string[];
 }

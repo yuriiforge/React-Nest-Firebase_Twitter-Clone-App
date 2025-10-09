@@ -7,6 +7,9 @@ export interface Post {
   dislikes: number;
   comments: number;
 
+  likedBy: string[];
+  dislikedBy: string[];
+
   updatedAt: string;
 }
 
@@ -20,6 +23,9 @@ export interface PostWithAuthor {
   likes: number;
   dislikes: number;
   comments: number;
+
+  likedBy: string[];
+  dislikedBy: string[];
 
   updatedAt: string;
 }

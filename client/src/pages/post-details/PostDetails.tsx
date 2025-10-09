@@ -4,6 +4,7 @@ import { postService } from '@/services/post-service';
 import { useParams } from 'react-router';
 import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
 import PostActions from '@/components/post/post-actions';
+import { useLikes } from '@/lib/hooks/useLikes';
 
 const PostDetailsPage = () => {
   const params = useParams();
@@ -20,6 +21,8 @@ const PostDetailsPage = () => {
       return await postService.getPostWithAuthorById(postId);
     },
   });
+
+  const { hasLiked, hasDisliked } = useLikes(post);
 
   if (isLoading) return <p>Loading...</p>;
   if (error) return <p>Failed to load post</p>;
@@ -58,6 +61,8 @@ const PostDetailsPage = () => {
         <PostActions
           likes={post.likes ?? 0}
           dislikes={post.dislikes ?? 0}
+          hasDisliked={hasDisliked}
+          hasLiked={hasLiked}
           comments={post.comments ?? 0}
           postId={post.id}
           showDetails={false}

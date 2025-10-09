@@ -4,10 +4,13 @@ import { Button } from '../ui/button';
 import { interactionsService } from '@/services/interactions-service';
 import { useMutation } from '@tanstack/react-query';
 import { queryClient } from '@/config/query-client-config';
+import { cn } from '@/lib/utils';
 
 interface BaseProps {
   likes: number;
   dislikes: number;
+  hasLiked: boolean;
+  hasDisliked: boolean;
   comments: number;
   postId: string;
 }
@@ -21,6 +24,8 @@ type PostActionsProps = BaseProps &
 const PostActions = ({
   likes,
   dislikes,
+  hasLiked,
+  hasDisliked,
   comments,
   postId,
   onPostSelect,
@@ -57,14 +62,20 @@ const PostActions = ({
     <div className="w-full flex items-center justify-between gap-4 text-gray-400 mt-4 pt-3 border-t border-gray-700">
       <div className="flex items-center gap-4">
         <div
-          className="flex items-center gap-1 hover:text-amber-400 cursor-pointer"
+          className={cn('flex items-center gap-1 cursor-pointer', {
+            'text-amber-400': hasLiked,
+            'hover:text-amber-400': !hasLiked,
+          })}
           onClick={handleLikeClick}
         >
           <AiFillLike />
           <span>{likes ?? 0}</span>
         </div>
         <div
-          className="flex items-center gap-1 hover:text-amber-500 cursor-pointer"
+          className={cn('flex items-center gap-1 cursor-pointer', {
+            'text-amber-500': hasDisliked,
+            'hover:text-amber-500': !hasDisliked,
+          })}
           onClick={handleDislikeClick}
         >
           <AiFillDislike />

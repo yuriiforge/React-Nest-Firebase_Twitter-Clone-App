@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
 import { ROUTES } from '@/lib/constants/routes';
 import PostActions from '../post/post-actions';
+import { useLikes } from '@/lib/hooks/useLikes';
 
 interface PostCardWithAuthorProps {
   post: PostWithAuthor;
@@ -10,6 +11,7 @@ interface PostCardWithAuthorProps {
 
 export const PostCardWithAuthor = ({ post }: PostCardWithAuthorProps) => {
   const navigate = useNavigate();
+  const { hasLiked, hasDisliked } = useLikes(post);
 
   const onPostSelect = (postId: string) => {
     navigate(ROUTES.POST_DETAILS(postId));
@@ -42,6 +44,8 @@ export const PostCardWithAuthor = ({ post }: PostCardWithAuthorProps) => {
         <PostActions
           likes={post.likes ?? 0}
           dislikes={post.dislikes ?? 0}
+          hasLiked={hasLiked}
+          hasDisliked={hasDisliked}
           comments={post.comments ?? 0}
           postId={post.id}
           onPostSelect={onPostSelect}

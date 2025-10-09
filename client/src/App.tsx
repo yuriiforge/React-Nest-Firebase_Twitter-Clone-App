@@ -25,10 +25,6 @@ function App() {
             ...response,
             emailVerified: firebaseUser.emailVerified,
           });
-          console.log({
-            ...response,
-            emailVerified: firebaseUser.emailVerified,
-          });
         } catch (err) {
           console.error(err);
           toast.error('Failed to fetch user info');

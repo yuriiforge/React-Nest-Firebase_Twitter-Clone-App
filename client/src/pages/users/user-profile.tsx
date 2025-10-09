@@ -6,7 +6,7 @@ import SimplePostsList from '@/components/feed/simple-posts-list';
 
 const UserProfilePage = () => {
   const { id } = useParams<{ id: string }>();
-  console.log(id);
+
   const { data: user } = useQuery({
     queryKey: ['user', id],
     queryFn: () => userService.getUserById(id!),
