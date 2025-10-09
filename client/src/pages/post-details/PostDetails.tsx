@@ -3,6 +3,7 @@ import { postService } from '@/services/post-service';
 import { AiFillLike, AiFillDislike } from 'react-icons/ai';
 import { FaComment } from 'react-icons/fa';
 import { useParams } from 'react-router';
+import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
 
 const PostDetailsPage = () => {
   const params = useParams();
@@ -16,7 +17,7 @@ const PostDetailsPage = () => {
     queryKey: ['post', postId],
     queryFn: async () => {
       if (!postId) throw new Error('Post ID missing');
-      return await postService.getPostById(postId);
+      return await postService.getPostWithAuthorById(postId);
     },
   });
 
@@ -35,7 +36,7 @@ const PostDetailsPage = () => {
         <div>
           <p className="font-semibold">{post.author}</p>
           <p className="text-gray-400 text-sm">
-            {new Date(post.updatedAt).toLocaleString()}
+            {formatTimeAgo(post.updatedAt)}
           </p>
         </div>
       </div>

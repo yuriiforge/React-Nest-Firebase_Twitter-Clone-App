@@ -8,4 +8,5 @@ export const API_ROUTES = {
   POSTS: '/posts',
   MY_POSTS: '/posts/me',
   POSTS_WITH_ID: (postId: string) => `/posts/${postId}`,
+  POSTS_WITH_ID_WITH_AUTHOR: (postId: string) => `/posts/${postId}/with-author`,
 } as const;

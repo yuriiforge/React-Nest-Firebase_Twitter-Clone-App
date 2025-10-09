@@ -10,8 +10,6 @@ import { getStorage } from 'firebase-admin/storage';
 import { Post } from './entities/post';
 import { UserRepository } from '../user/user.repository';
 import { PostWithAuthor } from './entities/post-with-author';
-import { Timestamp } from 'firebase-admin/firestore';
-import { PostResponseDto } from './dto/post-response.dto';
 
 @Injectable()
 export class PostService {
@@ -19,6 +17,36 @@ export class PostService {
     private postRepository: PostRepository,
     private userRepository: UserRepository,
   ) {}
+
+  async getPostWithAuthorById(postId: string): Promise<PostWithAuthor> {
+    try {
+      const post = await this.postRepository.findById(postId);
+
+      if (!post) {
+        throw new NotFoundException(`Post with ID "${postId}" not found`);
+      }
+
+      const user = await this.userRepository.findById(post.userId);
+
+      const enrichedPost: PostWithAuthor = {
+        ...post,
+        author: user ? `${user.firstName} ${user.lastName}` : 'Unknown Author',
+        avatar: user?.photoURL ?? '/default-avatar.png',
+        likes: post.likes ?? 0,
+        dislikes: post.dislikes ?? 0,
+        comments: post.comments ?? 0,
+        updatedAt: post.updatedAt.toDate(),
+      };
+
+      return enrichedPost;
+    } catch (err) {
+      if (err instanceof NotFoundException) {
+        throw err;
+      }
+      console.error(`Failed to fetch post with id ${postId}:`, err);
+      throw new InternalServerErrorException('Could not fetch the post');
+    }
+  }
 
   async getAllPostsWithAuthors(userId?: string): Promise<PostWithAuthor[]> {
     try {

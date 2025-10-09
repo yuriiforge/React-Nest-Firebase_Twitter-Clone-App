@@ -70,6 +70,18 @@ export class PostController {
     });
   }
 
+  @Get(':id/with-author')
+  @UseGuards(FirebaseAuthGuard)
+  async getPostWithAuthor(
+    @Param('id') postId: string,
+  ): Promise<PostWithAuthorResponseDto> {
+    const postWithAuthor = await this.postService.getPostWithAuthorById(postId);
+
+    return plainToInstance(PostWithAuthorResponseDto, postWithAuthor, {
+      excludeExtraneousValues: true,
+    });
+  }
+
   @Put(':id')
   @UseGuards(FirebaseAuthGuard)
   @UseInterceptors(FileInterceptor('photo'))
