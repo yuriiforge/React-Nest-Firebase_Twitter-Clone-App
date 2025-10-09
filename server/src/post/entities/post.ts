@@ -10,6 +10,9 @@ export interface Post {
   dislikes?: number;
   comments: number;
 
+  likedBy?: string[];
+  dislikedBy?: string[];
+
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

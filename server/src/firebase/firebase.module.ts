@@ -1,6 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import * as admin from 'firebase-admin';
+import { App } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+
+export const FIRESTORE_PROVIDER = 'FIRESTORE';
+export const FIREBASE_APP_PROVIDER = 'FIREBASE_APP';
 
 const firebaseProvider = {
   provide: 'FIREBASE_APP',
@@ -29,9 +34,15 @@ const firebaseProvider = {
   },
 };
 
+const firestoreProvider = {
+  provide: FIRESTORE_PROVIDER,
+  inject: [FIREBASE_APP_PROVIDER],
+  useFactory: (app: App) => getFirestore(app),
+};
+
 @Module({
   imports: [ConfigModule],
-  providers: [firebaseProvider],
-  exports: [firebaseProvider],
+  providers: [firebaseProvider, firestoreProvider],
+  exports: [firebaseProvider, firestoreProvider],
 })
 export class FirebaseModule {}

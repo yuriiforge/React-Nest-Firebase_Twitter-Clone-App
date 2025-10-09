@@ -18,7 +18,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { type Express } from 'express';
 import { UserResponseDto } from './dto/user-response.dto';
 import { plainToInstance } from 'class-transformer';
-import { PostService } from '../post/post.service';
+import { PostService } from '../post/services/post.service';
 import { PostResponseDto } from '../post/dto/post-response.dto';
 
 @Controller('users')

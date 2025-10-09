@@ -3,13 +3,13 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { PostRepository } from './post.repository';
-import { CreatePostDto } from './dto/create-post.dto';
-import { UpdatePostDto } from './dto/update-post.dto';
+import { PostRepository } from '../post.repository';
+import { CreatePostDto } from '../dto/create-post.dto';
+import { UpdatePostDto } from '../dto/update-post.dto';
 import { getStorage } from 'firebase-admin/storage';
-import { Post } from './entities/post';
-import { UserRepository } from '../user/user.repository';
-import { PostWithAuthor } from './entities/post-with-author';
+import { Post } from '../entities/post';
+import { UserRepository } from '../../user/user.repository';
+import { PostWithAuthor } from '../entities/post-with-author';
 
 @Injectable()
 export class PostService {

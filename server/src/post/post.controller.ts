@@ -11,7 +11,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { PostService } from './post.service';
+import { PostService } from './services/post.service';
 import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CreatePostDto } from './dto/create-post.dto';
@@ -20,10 +20,14 @@ import { UpdatePostDto } from './dto/update-post.dto';
 import { PostResponseDto } from './dto/post-response.dto';
 import { plainToInstance } from 'class-transformer';
 import { PostWithAuthorResponseDto } from './dto/post-with-author-response.dto';
+import { InteractionService } from './services/interaction.service';
 
 @Controller('posts')
 export class PostController {
-  constructor(private postService: PostService) {}
+  constructor(
+    private postService: PostService,
+    private interactionService: InteractionService,
+  ) {}
 
   @Post()
   @UseGuards(FirebaseAuthGuard)
@@ -97,5 +101,25 @@ export class PostController {
   @UseGuards(FirebaseAuthGuard)
   async deletePost(@Param('id') postId: string) {
     return this.postService.deletePost(postId);
+  }
+
+  @Post(':id/like')
+  @UseGuards(FirebaseAuthGuard)
+  async likePost(
+    @Param('id') postId: string,
+    @Req() req: RequestWithUser,
+  ): Promise<void> {
+    const userId = req.user.uid;
+    return this.interactionService.likePost(postId, userId);
+  }
+
+  @Post(':id/dislike')
+  @UseGuards(FirebaseAuthGuard)
+  async dislikePost(
+    @Param('id') postId: string,
+    @Req() req: RequestWithUser,
+  ): Promise<void> {
+    const userId = req.user.uid;
+    return this.interactionService.dislikePost(postId, userId);
   }
 }
