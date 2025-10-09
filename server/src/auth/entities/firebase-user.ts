@@ -1,6 +1,6 @@
 export interface FirebaseUser {
   uid: string;
-  email?: string | null;
+  email: string;
   displayName?: string | null;
   photoURL?: string | null;
 }
