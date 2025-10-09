@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { postService } from '@/services/post-service';
-import { AiFillLike, AiFillDislike } from 'react-icons/ai';
-import { FaComment } from 'react-icons/fa';
+
 import { useParams } from 'react-router';
 import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
+import PostActions from '@/components/post/post-actions';
 
 const PostDetailsPage = () => {
   const params = useParams();
@@ -55,18 +55,13 @@ const PostDetailsPage = () => {
 
       {/* Post stats */}
       <div className="flex gap-6 text-gray-300">
-        <div className="flex items-center gap-1 hover:text-amber-400 cursor-pointer">
-          <AiFillLike />
-          <span>{post.likes ?? 0}</span>
-        </div>
-        <div className="flex items-center gap-1 hover:text-amber-500 cursor-pointer">
-          <AiFillDislike />
-          <span>{post.dislikes ?? 0}</span>
-        </div>
-        <div className="flex items-center gap-1 hover:text-blue-400 cursor-pointer">
-          <FaComment />
-          <span>{post.comments ?? 0}</span>
-        </div>
+        <PostActions
+          likes={post.likes ?? 0}
+          dislikes={post.dislikes ?? 0}
+          comments={post.comments ?? 0}
+          postId={post.id}
+          showDetails={false}
+        />
       </div>
     </div>
   );

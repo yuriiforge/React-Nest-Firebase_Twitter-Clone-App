@@ -1,9 +1,7 @@
 import type { Post } from '@/types/post';
-import { FaComment } from 'react-icons/fa';
-import { AiFillLike, AiFillDislike } from 'react-icons/ai';
-import { Button } from '../ui/button';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
+import PostActions from '../post/post-actions';
 
 interface SimplePostCardProps {
   post: Post;
@@ -32,24 +30,14 @@ export const SimplePostCard = ({ post }: SimplePostCardProps) => {
       </div>
 
       <div className="flex items-center gap-4 text-gray-400 mt-4 pt-3 border-t border-gray-700">
-        <div className="flex items-center gap-1 hover:text-amber-400 cursor-pointer">
-          <AiFillLike />
-          <span>{post.likes ?? 0}</span>
-        </div>
-        <div className="flex items-center gap-1 hover:text-amber-500 cursor-pointer">
-          <AiFillDislike />
-          <span>{post.dislikes ?? 0}</span>
-        </div>
-        <div className="flex items-center gap-1 hover:text-blue-400 cursor-pointer">
-          <FaComment />
-          <span>{post.comments ?? 0}</span>
-        </div>
-        <Button
-          className="bg-blue-500 hover:bg-blue-700"
-          onClick={() => onPostSelect(post.id)}
-        >
-          View details
-        </Button>
+        <PostActions
+          likes={post.likes ?? 0}
+          dislikes={post.dislikes ?? 0}
+          comments={post.comments ?? 0}
+          postId={post.id}
+          onPostSelect={onPostSelect}
+          showDetails={true}
+        />
       </div>
     </div>
   );

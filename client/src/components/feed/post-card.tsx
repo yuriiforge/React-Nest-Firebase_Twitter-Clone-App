@@ -1,10 +1,8 @@
-import { FaComment } from 'react-icons/fa';
-import { AiFillLike, AiFillDislike } from 'react-icons/ai';
 import type { PostWithAuthor } from '@/types/post';
 import { useNavigate } from 'react-router';
-import { Button } from '../ui/button';
 import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
 import { ROUTES } from '@/lib/constants/routes';
+import PostActions from '../post/post-actions';
 
 interface PostCardWithAuthorProps {
   post: PostWithAuthor;
@@ -41,21 +39,14 @@ export const PostCardWithAuthor = ({ post }: PostCardWithAuthorProps) => {
       <p className="mb-3">{post.title}</p>
 
       <div className="flex gap-4 text-gray-300">
-        <div className="flex items-center gap-1 hover:text-amber-400 cursor-pointer">
-          <AiFillLike /> {post.likes ?? 0}
-        </div>
-        <div className="flex items-center gap-1 hover:text-amber-500 cursor-pointer">
-          <AiFillDislike /> {post.dislikes ?? 0}
-        </div>
-        <div className="flex items-center gap-1 hover:text-blue-400 cursor-pointer">
-          <FaComment /> {post.comments ?? 0}
-        </div>
-        <Button
-          className="bg-blue-500 hover:bg-blue-700"
-          onClick={() => onPostSelect(post.id)}
-        >
-          View details
-        </Button>
+        <PostActions
+          likes={post.likes ?? 0}
+          dislikes={post.dislikes ?? 0}
+          comments={post.comments ?? 0}
+          postId={post.id}
+          onPostSelect={onPostSelect}
+          showDetails
+        />
       </div>
     </div>
   );
