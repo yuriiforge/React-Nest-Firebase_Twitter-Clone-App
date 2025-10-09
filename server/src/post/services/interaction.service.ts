@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { FieldValue, Firestore } from 'firebase-admin/firestore';
+import { Post } from '../entities/post';
 
 @Injectable()
 export class InteractionService {
@@ -20,7 +21,7 @@ export class InteractionService {
           throw new NotFoundException('Post not found');
         }
 
-        const data = postDoc.data();
+        const data = postDoc.data() as Post;
         const likedBy = data?.likedBy || [];
         const dislikedBy = data?.dislikedBy || [];
 
@@ -59,7 +60,7 @@ export class InteractionService {
           throw new NotFoundException('Post not found');
         }
 
-        const data = postDoc.data();
+        const data = postDoc.data() as Post;
         const likedBy = data?.likedBy || [];
         const dislikedBy = data?.dislikedBy || [];
 

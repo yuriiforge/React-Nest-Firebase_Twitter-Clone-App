@@ -90,6 +90,7 @@ export class UserService {
         await storageRef.makePublic();
         photoURL = storageRef.publicUrl();
       } catch (error) {
+        console.error(error);
         throw new InternalServerErrorException('Failed to upload photo');
       }
     }

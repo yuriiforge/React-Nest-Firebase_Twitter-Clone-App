@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
+import { Request } from 'express';
 import { app } from 'firebase-admin';
 
 @Injectable()
@@ -11,7 +12,7 @@ export class FirebaseAuthGuard implements CanActivate {
   constructor(@Inject('FIREBASE_APP') private firebaseApp: app.App) {}
 
   async canActivate(context: ExecutionContext) {
-    const req = context.switchToHttp().getRequest();
+    const req = context.switchToHttp().getRequest<Request>();
     const authHeader = req.headers.authorization;
     if (!authHeader?.startsWith('Bearer ')) return false;
 
