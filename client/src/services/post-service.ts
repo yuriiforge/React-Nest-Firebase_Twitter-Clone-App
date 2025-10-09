@@ -1,11 +1,11 @@
 import { axiosClient } from '@/config/axios-config';
 import { API_ROUTES } from '@/lib/constants/api-routes';
-import type { AddPostSchema } from '@/lib/schemas/add-post-schema';
+import type { PostSchema } from '@/lib/schemas/add-post-schema';
 import FirebaseAuthService from './firebase-auth-service';
 import type { PostWithAuthor } from '@/types/post';
 
 class PostService {
-  async createPost(data: AddPostSchema) {
+  async createPost(data: PostSchema) {
     const idToken = await FirebaseAuthService.getIdToken();
 
     const formData = new FormData();
@@ -80,11 +80,10 @@ class PostService {
         },
       }
     );
-    console.log(response.data);
     return response.data;
   }
 
-  async updatePost(postId: string, data: Partial<AddPostSchema>) {
+  async updatePost(postId: string, data: Partial<PostSchema>) {
     const idToken = await FirebaseAuthService.getIdToken();
 
     const formData = new FormData();

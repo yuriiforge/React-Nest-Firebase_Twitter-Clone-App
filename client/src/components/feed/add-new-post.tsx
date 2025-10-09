@@ -1,7 +1,4 @@
-import {
-  addPostSchema,
-  type AddPostSchema,
-} from '@/lib/schemas/add-post-schema';
+import { postSchema, type PostSchema } from '@/lib/schemas/add-post-schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -20,8 +17,8 @@ import { handleAppError } from '@/lib/utils/handleAppError';
 import { postService } from '@/services/post-service';
 
 const AddNewPost = () => {
-  const form = useForm<AddPostSchema>({
-    resolver: zodResolver(addPostSchema),
+  const form = useForm<PostSchema>({
+    resolver: zodResolver(postSchema),
     defaultValues: {
       title: '',
       description: '',
@@ -31,7 +28,7 @@ const AddNewPost = () => {
 
   const [preview, setPreview] = useState<string | null>(null);
 
-  const onSubmit = async (data: AddPostSchema) => {
+  const onSubmit = async (data: PostSchema) => {
     try {
       await postService.createPost(data);
       form.reset();

@@ -139,7 +139,40 @@ export class PostService {
         throw new NotFoundException(`Post with ID ${postId} not found`);
       }
 
-      await this.postRepository.update(postId, data);
+      const bucket = getStorage().bucket();
+      let newPhotoUrl = existingPost.photoUrl;
+
+      if (data.photo) {
+        if (existingPost.photoUrl) {
+          try {
+            const objectPath = existingPost.photoUrl
+              .split(`${bucket.name}/`)[1]
+              .split('?')[0];
+
+            await bucket.file(objectPath).delete();
+          } catch (error) {
+            console.error(
+              'Failed to delete old photo, continuing update:',
+              error,
+            );
+          }
+        }
+
+        const newFilename = `posts/${Date.now()}_${data.photo.originalname}`;
+        const file = bucket.file(newFilename);
+        await file.save(data.photo.buffer, {
+          contentType: data.photo.mimetype,
+          public: true,
+        });
+        newPhotoUrl = `https://storage.googleapis.com/${bucket.name}/${newFilename}`;
+      }
+
+      const updateData = {
+        ...data,
+        photoUrl: newPhotoUrl,
+      };
+
+      await this.postRepository.update(postId, updateData);
 
       return { success: true };
     } catch (err) {
