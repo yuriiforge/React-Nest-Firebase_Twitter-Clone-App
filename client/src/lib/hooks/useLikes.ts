@@ -11,5 +11,5 @@ export const useLikes = (post: Post) => {
   const hasLiked = post.likedBy?.includes(user.id) ?? false;
   const hasDisliked = post.dislikedBy?.includes(user.id) ?? false;
 
-  return { hasLiked, hasDisliked };
+  return { hasLiked, hasDisliked, userId: user.id };
 };

@@ -11,7 +11,7 @@ interface PostCardWithAuthorProps {
 
 export const PostCardWithAuthor = ({ post }: PostCardWithAuthorProps) => {
   const navigate = useNavigate();
-  const { hasLiked, hasDisliked } = useLikes(post);
+  const { hasLiked, hasDisliked, userId } = useLikes(post);
 
   const onPostSelect = (postId: string) => {
     navigate(ROUTES.POST_DETAILS(postId));
@@ -42,6 +42,7 @@ export const PostCardWithAuthor = ({ post }: PostCardWithAuthorProps) => {
 
       <div className="flex gap-4 text-gray-300">
         <PostActions
+          userId={userId!}
           likes={post.likes ?? 0}
           dislikes={post.dislikes ?? 0}
           hasLiked={hasLiked}

@@ -22,7 +22,7 @@ const PostDetailsPage = () => {
     },
   });
 
-  const { hasLiked, hasDisliked } = useLikes(post);
+  const { hasLiked, hasDisliked, userId } = useLikes(post);
 
   if (isLoading) return <p>Loading...</p>;
   if (error) return <p>Failed to load post</p>;
@@ -59,6 +59,7 @@ const PostDetailsPage = () => {
       {/* Post stats */}
       <div className="flex gap-6 text-gray-300">
         <PostActions
+          userId={userId!}
           likes={post.likes ?? 0}
           dislikes={post.dislikes ?? 0}
           hasDisliked={hasDisliked}

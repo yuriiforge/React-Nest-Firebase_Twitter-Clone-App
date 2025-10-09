@@ -10,7 +10,7 @@ interface SimplePostCardProps {
 
 export const SimplePostCard = ({ post }: SimplePostCardProps) => {
   const navigate = useNavigate();
-  const { hasLiked, hasDisliked } = useLikes(post);
+  const { hasLiked, hasDisliked, userId } = useLikes(post);
 
   const onPostSelect = (postId: string) => {
     navigate(ROUTES.POST_DETAILS(postId));
@@ -33,6 +33,7 @@ export const SimplePostCard = ({ post }: SimplePostCardProps) => {
 
       <div className="flex items-center gap-4 text-gray-400 mt-4 pt-3 border-t border-gray-700">
         <PostActions
+          userId={userId!}
           likes={post.likes ?? 0}
           dislikes={post.dislikes ?? 0}
           hasLiked={hasLiked}
