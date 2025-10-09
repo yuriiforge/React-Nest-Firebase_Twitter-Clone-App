@@ -5,6 +5,9 @@ export class PostResponseDto {
   id: string;
 
   @Expose()
+  userId: string;
+
+  @Expose()
   title: string;
 
   @Expose()

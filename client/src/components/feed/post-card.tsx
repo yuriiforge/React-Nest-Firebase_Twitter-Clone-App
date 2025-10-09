@@ -4,16 +4,21 @@ import type { PostWithAuthor } from '@/types/post';
 import { useNavigate } from 'react-router';
 import { Button } from '../ui/button';
 import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
+import { ROUTES } from '@/lib/constants/routes';
 
-interface PostCardProps {
+interface PostCardWithAuthorProps {
   post: PostWithAuthor;
 }
 
-export const PostCard = ({ post }: PostCardProps) => {
+export const PostCardWithAuthor = ({ post }: PostCardWithAuthorProps) => {
   const navigate = useNavigate();
 
   const onPostSelect = (postId: string) => {
-    navigate(`/posts/${postId}`);
+    navigate(ROUTES.POST_DETAILS(postId));
+  };
+
+  const onUserSelect = (userId: string) => {
+    navigate(ROUTES.USER_PROFILE(userId));
   };
 
   return (
@@ -23,6 +28,7 @@ export const PostCard = ({ post }: PostCardProps) => {
           src={post.avatar}
           alt={post.author}
           className="w-10 h-10 rounded-full border-2 border-blue-400"
+          onClick={() => onUserSelect(post.userId)}
         />
         <div>
           <p className="font-semibold">{post.author}</p>

@@ -1,11 +1,11 @@
 import type { PostWithAuthor } from '@/types/post';
-import { PostCard } from './post-card';
+import { PostCardWithAuthor } from './post-card';
 
 interface Props {
   posts: PostWithAuthor[];
 }
 
-const PostsList = ({ posts }: Props) => {
+const PostsWithAuthorsList = ({ posts }: Props) => {
   if (!posts || posts.length === 0) {
     return <p className="text-gray-400 text-center">No posts available.</p>;
   }
@@ -13,10 +13,10 @@ const PostsList = ({ posts }: Props) => {
   return (
     <div className="flex flex-col gap-4">
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCardWithAuthor key={post.id} post={post} />
       ))}
     </div>
   );
 };
 
-export default PostsList;
+export default PostsWithAuthorsList;

@@ -55,12 +55,15 @@ class PostService {
   async getPostsOfUser(userId: string) {
     const idToken = await FirebaseAuthService.getIdToken();
 
-    const response = await axiosClient.get(API_ROUTES.POSTS_WITH_ID(userId), {
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${idToken}`,
-      },
-    });
+    const response = await axiosClient.get(
+      API_ROUTES.USER_PROFILE_WITH_POSTS(userId),
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+      }
+    );
 
     return response.data;
   }

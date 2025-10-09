@@ -1,6 +1,6 @@
 import { postService } from '@/services/post-service';
 import { useQuery } from '@tanstack/react-query';
-import PostsList from './posts-list';
+import PostsWithAuthorsList from './posts-list';
 import { Button } from '../ui/button';
 
 const AllPosts = () => {
@@ -14,7 +14,7 @@ const AllPosts = () => {
 
   return (
     <>
-      <PostsList posts={data || []} />
+      <PostsWithAuthorsList posts={data || []} />
       <div className="flex justify-center mt-4">
         <Button
           className="bg-blue-500 hover:bg-blue-600"

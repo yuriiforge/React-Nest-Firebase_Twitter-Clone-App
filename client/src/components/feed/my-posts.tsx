@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import PostsList from './posts-list';
+import PostsWithAuthorsList from './posts-list';
 import { postService } from '@/services/post-service';
 
 const MyPosts = () => {
@@ -11,7 +11,7 @@ const MyPosts = () => {
   if (isLoading) return <p className="text-gray-400">Loading...</p>;
   if (error) return <p className="text-red-500">Failed to load posts</p>;
 
-  return <PostsList posts={data || []} />;
+  return <PostsWithAuthorsList posts={data || []} />;
 };
 
 export default MyPosts;

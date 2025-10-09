@@ -3,12 +3,16 @@ export interface Post {
   title: string;
   description: string;
   photoUrl?: string;
+  likes: number;
+  dislikes: number;
+  comments: number;
 
   updatedAt: string;
 }
 
 export interface PostWithAuthor {
   id: string;
+  userId: string;
   title: string;
   description: string;
   avatar: string;

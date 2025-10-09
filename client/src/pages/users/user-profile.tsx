@@ -2,27 +2,25 @@ import { useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { userService } from '@/services/user-service';
 import { postService } from '@/services/post-service';
-import PostsList from '@/components/feed/posts-list';
+import SimplePostsList from '@/components/feed/simple-posts-list';
 
 const UserProfilePage = () => {
-  const { userId } = useParams<{ userId: string }>();
-
+  const { id } = useParams<{ id: string }>();
+  console.log(id);
   const { data: user } = useQuery({
-    queryKey: ['user', userId],
-    queryFn: () => userService.getUserById(userId!),
-    enabled: !!userId,
+    queryKey: ['user', id],
+    queryFn: () => userService.getUserById(id!),
   });
 
   const { data: posts } = useQuery({
-    queryKey: ['user-posts', userId],
-    queryFn: () => postService.getPostsOfUser(userId!),
-    enabled: !!userId,
+    queryKey: ['user-posts', id],
+    queryFn: () => postService.getPostsOfUser(id!),
   });
 
   if (!user) return <p>Loading...</p>;
 
   return (
-    <div className="max-w-3xl mx-auto text-white mt-8">
+    <div className="max-w-5xl mx-auto text-white mt-8">
       <div className="flex items-center gap-4 mb-6">
         <img
           src={user.photoURL ?? '/default-avatar.png'}
@@ -38,7 +36,7 @@ const UserProfilePage = () => {
       </div>
 
       <h3 className="text-xl font-bold mb-4">Posts by {user.firstName}</h3>
-      <PostsList posts={posts ?? []} />
+      <SimplePostsList posts={posts ?? []} />
     </div>
   );
 };

@@ -26,7 +26,6 @@ const PostDetailsPage = () => {
 
   return (
     <div className="max-w-3xl mx-auto mt-10 bg-gray-800 p-6 rounded-xl shadow-md text-white">
-      {/* Author info */}
       <div className="flex items-center gap-4 mb-4">
         <img
           src={post.avatar}
@@ -55,14 +54,17 @@ const PostDetailsPage = () => {
 
       {/* Post stats */}
       <div className="flex gap-6 text-gray-300">
-        <div className="flex items-center gap-1">
-          <AiFillLike /> {post.likes}
+        <div className="flex items-center gap-1 hover:text-amber-400 cursor-pointer">
+          <AiFillLike />
+          <span>{post.likes ?? 0}</span>
         </div>
-        <div className="flex items-center gap-1">
-          <AiFillDislike /> {post.dislikes}
+        <div className="flex items-center gap-1 hover:text-amber-500 cursor-pointer">
+          <AiFillDislike />
+          <span>{post.dislikes ?? 0}</span>
         </div>
-        <div className="flex items-center gap-1">
-          <FaComment /> {post.comments}
+        <div className="flex items-center gap-1 hover:text-blue-400 cursor-pointer">
+          <FaComment />
+          <span>{post.comments ?? 0}</span>
         </div>
       </div>
     </div>
