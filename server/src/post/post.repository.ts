@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { app } from 'firebase-admin';
 import { Post } from './entities/post';
 import { UpdatePostDto } from './dto/update-post.dto';
-import { Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
 @Injectable()
 export class PostRepository {
@@ -61,5 +61,19 @@ export class PostRepository {
 
   async delete(postId: string) {
     await this.collection.doc(postId).delete();
+  }
+
+  async incrementCommentCount(postId: string): Promise<void> {
+    const postRef = this.collection.doc(postId);
+    await postRef.update({
+      comments: FieldValue.increment(1),
+    });
+  }
+
+  async decrementCommentCount(postId: string): Promise<void> {
+    const postRef = this.collection.doc(postId);
+    await postRef.update({
+      comments: FieldValue.increment(-1),
+    });
   }
 }

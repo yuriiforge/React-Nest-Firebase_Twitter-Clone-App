@@ -4,6 +4,8 @@ import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
 import { ROUTES } from '@/lib/constants/routes';
 import PostActions from '../post/post-actions';
 import { useLikes } from '@/lib/hooks/useLikes';
+import { useState } from 'react';
+import CommentSection from '../post/comment-section';
 
 interface PostCardWithAuthorProps {
   post: PostWithAuthor;
@@ -12,6 +14,7 @@ interface PostCardWithAuthorProps {
 export const PostCardWithAuthor = ({ post }: PostCardWithAuthorProps) => {
   const navigate = useNavigate();
   const { hasLiked, hasDisliked, userId } = useLikes(post);
+  const [showComments, setShowComments] = useState(false);
 
   const onPostSelect = (postId: string) => {
     navigate(ROUTES.POST_DETAILS(postId));
@@ -20,6 +23,8 @@ export const PostCardWithAuthor = ({ post }: PostCardWithAuthorProps) => {
   const onUserSelect = (userId: string) => {
     navigate(ROUTES.USER_PROFILE(userId));
   };
+
+  const toggleComments = () => setShowComments((prev) => !prev);
 
   return (
     <div className="bg-gray-800 text-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
@@ -51,8 +56,10 @@ export const PostCardWithAuthor = ({ post }: PostCardWithAuthorProps) => {
           postId={post.id}
           onPostSelect={onPostSelect}
           showDetails
+          onCommentClick={toggleComments}
         />
       </div>
+      {showComments && <CommentSection postId={post.id} />}
     </div>
   );
 };

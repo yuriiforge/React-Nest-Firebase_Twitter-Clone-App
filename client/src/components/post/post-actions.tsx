@@ -12,6 +12,7 @@ interface BaseProps {
   hasDisliked: boolean;
   comments: number;
   postId: string;
+  onCommentClick: () => void;
 }
 
 type PostActionsProps = BaseProps &
@@ -30,6 +31,7 @@ const PostActions = ({
   postId,
   onPostSelect,
   showDetails,
+  onCommentClick,
 }: PostActionsProps) => {
   const { likePost, dislikePost } = usePostInteraction(postId, userId);
 
@@ -64,7 +66,10 @@ const PostActions = ({
           <AiFillDislike />
           <span>{dislikes ?? 0}</span>
         </div>
-        <div className="flex items-center gap-1 hover:text-blue-400 cursor-pointer">
+        <div
+          className="flex items-center gap-1 hover:text-blue-400 cursor-pointer"
+          onClick={onCommentClick}
+        >
           <FaComment />
           <span>{comments ?? 0}</span>
         </div>

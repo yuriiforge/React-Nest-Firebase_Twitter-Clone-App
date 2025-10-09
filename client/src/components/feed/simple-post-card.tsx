@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
 import PostActions from '../post/post-actions';
 import { useLikes } from '@/lib/hooks/useLikes';
+import { useState } from 'react';
+import CommentSection from '../post/comment-section';
 
 interface SimplePostCardProps {
   post: Post;
@@ -11,10 +13,13 @@ interface SimplePostCardProps {
 export const SimplePostCard = ({ post }: SimplePostCardProps) => {
   const navigate = useNavigate();
   const { hasLiked, hasDisliked, userId } = useLikes(post);
+  const [showComments, setShowComments] = useState(false);
 
   const onPostSelect = (postId: string) => {
     navigate(ROUTES.POST_DETAILS(postId));
   };
+
+  const toggleComments = () => setShowComments((prev) => !prev);
 
   return (
     <div className="w-full bg-gray-800 text-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow flex flex-col justify-between">
@@ -42,8 +47,10 @@ export const SimplePostCard = ({ post }: SimplePostCardProps) => {
           postId={post.id}
           onPostSelect={onPostSelect}
           showDetails={true}
+          onCommentClick={toggleComments}
         />
       </div>
+      {showComments && <CommentSection postId={post.id} />}
     </div>
   );
 };

@@ -7,11 +7,14 @@ import PostActions from '@/components/post/post-actions';
 import { useLikes } from '@/lib/hooks/useLikes';
 import { useUserStore } from '@/lib/store/user-store';
 import { PostContent } from '@/components/post/post-content';
+import { useState } from 'react';
+import CommentSection from '@/components/post/comment-section';
 
 const PostDetailsPage = () => {
   const { user } = useUserStore();
   const params = useParams();
   const postId = params?.id;
+  const [showComments, setShowComments] = useState(false);
 
   const {
     data: post,
@@ -32,6 +35,10 @@ const PostDetailsPage = () => {
   if (!post) return <p>Post not found</p>;
 
   const isOwner = !!user && user.id === post.userId;
+
+  const toggleComments = () => {
+    setShowComments((prev) => !prev);
+  };
 
   return (
     <div className="max-w-3xl mx-auto mt-10 bg-gray-800 p-6 rounded-xl shadow-md text-white">
@@ -63,8 +70,15 @@ const PostDetailsPage = () => {
           comments={post.comments ?? 0}
           postId={post.id}
           showDetails={false}
+          onCommentClick={toggleComments}
         />
       </div>
+
+      {showComments && (
+        <div className="mt-4">
+          <CommentSection postId={post.id} />
+        </div>
+      )}
     </div>
   );
 };

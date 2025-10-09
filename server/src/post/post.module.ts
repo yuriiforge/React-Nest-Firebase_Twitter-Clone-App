@@ -10,6 +10,6 @@ import { InteractionService } from './services/interaction.service';
   imports: [FirebaseModule, forwardRef(() => UserModule)],
   providers: [PostRepository, PostService, InteractionService],
   controllers: [PostController],
-  exports: [PostService],
+  exports: [PostService, PostRepository],
 })
 export class PostModule {}
