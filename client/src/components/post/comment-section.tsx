@@ -4,10 +4,10 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Textarea } from '../ui/textarea';
 import { Button } from '../ui/button';
-import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
 import { useUserStore } from '@/lib/store/user-store';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
+import { CommentItem } from './comment-item';
 
 interface Props {
   postId: string;
@@ -86,35 +86,14 @@ const CommentSection = ({ postId }: Props) => {
         ) : comments?.length === 0 ? (
           <p className="text-gray-500 text-sm">No comments yet.</p>
         ) : (
-          comments?.map((comment) => {
-            return (
-              <div
-                key={comment.id}
-                className="bg-gray-700 p-3 rounded-lg text-white"
-              >
-                <div className="flex items-center gap-3 mb-2">
-                  <img
-                    src={comment.user.photoURL || '/default.jpg'}
-                    alt="Author image"
-                    className="w-8 h-8 rounded-full"
-                    onClick={() => onUserSelect(comment.userId)}
-                  />
-                  <div>
-                    <p className="font-semibold text-sm">
-                      {comment.user.firstName} {comment.user.lastName}
-                      {user?.id === comment.userId ? ' (me)' : ''}
-                    </p>
-                    <p className="text-xs text-gray-400">
-                      {formatTimeAgo(comment.updatedAt)}
-                    </p>
-                  </div>
-                </div>
-                <p className="text-gray-300 whitespace-pre-wrap">
-                  {comment.text}
-                </p>
-              </div>
-            );
-          })
+          comments?.map((comment) => (
+            <CommentItem
+              key={comment.id}
+              comment={comment}
+              currentUserId={user?.id}
+              onUserSelect={onUserSelect}
+            />
+          ))
         )}
       </div>
     </div>
