@@ -5,4 +5,5 @@ export const FirebaseAuthErrors = {
   EmailAlreadyInUse: 'auth/email-already-in-use',
   UserNotFound: 'auth/user-not-found',
   InvalidEmail: 'auth/invalid-email',
+  TooManyRequests: 'auth/too-many-requests',
 } as const;

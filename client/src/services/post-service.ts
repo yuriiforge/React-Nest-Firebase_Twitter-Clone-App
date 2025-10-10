@@ -5,8 +5,16 @@ import FirebaseAuthService from './firebase-auth-service';
 import type { PostWithAuthor } from '@/types/post';
 
 class PostService {
-  async createPost(data: PostSchema) {
+  private async getAuthHeaders(contentType: string = 'application/json') {
     const idToken = await FirebaseAuthService.getIdToken();
+    return {
+      'Content-Type': contentType,
+      Authorization: `Bearer ${idToken}`,
+    };
+  }
+
+  async createPost(data: PostSchema) {
+    const headers = await this.getAuthHeaders('multipart/form-data');
 
     const formData = new FormData();
     formData.append('title', data.title);
@@ -17,51 +25,39 @@ class PostService {
     }
 
     const response = await axiosClient.post(API_ROUTES.POSTS, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        Authorization: `Bearer ${idToken}`,
-      },
+      headers,
     });
 
     return response.data;
   }
 
   async getMyPosts(): Promise<PostWithAuthor[]> {
-    const idToken = await FirebaseAuthService.getIdToken();
+    const headers = await this.getAuthHeaders();
 
     const response = await axiosClient.get(API_ROUTES.MY_POSTS, {
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${idToken}`,
-      },
+      headers,
     });
 
     return response.data;
   }
 
   async getAllPostsWithAuthors(): Promise<PostWithAuthor[]> {
-    const idToken = await FirebaseAuthService.getIdToken();
+    const headers = await this.getAuthHeaders();
 
     const response = await axiosClient.get(API_ROUTES.POSTS, {
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${idToken}`,
-      },
+      headers,
     });
 
     return response.data;
   }
 
   async getPostsOfUser(userId: string) {
-    const idToken = await FirebaseAuthService.getIdToken();
+    const headers = await this.getAuthHeaders();
 
     const response = await axiosClient.get(
       API_ROUTES.USER_PROFILE_WITH_POSTS(userId),
       {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${idToken}`,
-        },
+        headers,
       }
     );
 
@@ -69,22 +65,19 @@ class PostService {
   }
 
   async getPostWithAuthorById(postId: string) {
-    const idToken = await FirebaseAuthService.getIdToken();
+    const headers = await this.getAuthHeaders();
 
     const response = await axiosClient.get(
       API_ROUTES.POSTS_WITH_ID_WITH_AUTHOR(postId),
       {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${idToken}`,
-        },
+        headers,
       }
     );
     return response.data;
   }
 
   async updatePost(postId: string, data: Partial<PostSchema>) {
-    const idToken = await FirebaseAuthService.getIdToken();
+    const headers = await this.getAuthHeaders('multipart/form-data');
 
     const formData = new FormData();
 
@@ -96,10 +89,7 @@ class PostService {
       API_ROUTES.POSTS_WITH_ID(postId),
       formData,
       {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${idToken}`,
-        },
+        headers,
       }
     );
 
@@ -107,15 +97,12 @@ class PostService {
   }
 
   async deletePost(postId: string) {
-    const idToken = await FirebaseAuthService.getIdToken();
+    const headers = await this.getAuthHeaders();
 
     const response = await axiosClient.delete(
       API_ROUTES.POSTS_WITH_ID(postId),
       {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${idToken}`,
-        },
+        headers,
       }
     );
 

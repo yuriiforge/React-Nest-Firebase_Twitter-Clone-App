@@ -1,6 +1,7 @@
 export const QUERY_KEYS = {
   USER: 'user',
   USER_POSTS: 'user-posts',
+  CURRENT_USER: 'current-user',
 
   POSTS: 'posts',
   SINGLE_POST: 'post',

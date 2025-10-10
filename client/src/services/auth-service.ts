@@ -7,10 +7,8 @@ import { FirebaseAuthErrors } from '@/types/firebase-auth-errors';
 import { FirebaseError } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
-  RecaptchaVerifier,
   sendEmailVerification,
   signInWithEmailAndPassword,
-  signInWithPhoneNumber,
   signInWithPopup,
   signOut,
 } from 'firebase/auth';
@@ -70,81 +68,91 @@ class AuthService {
         emailVerified: user.emailVerified,
       };
     } catch (err: unknown) {
-      if (err instanceof FirebaseError) {
-        if (err.code === FirebaseAuthErrors.EmailAlreadyInUse) {
-          throw new Error(
-            'Email already in use. Please sign in with that account.'
-          );
-        }
-      }
-      throw err;
+      this.handleAuthError(err);
     }
   }
 
   async login(data: LoginSchema) {
-    const userCredential = await signInWithEmailAndPassword(
-      auth,
-      data.email,
-      data.password
-    );
+    try {
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        data.email,
+        data.password
+      );
 
-    const user = userCredential.user;
+      const user = userCredential.user;
 
-    const idToken = await user.getIdToken();
+      const idToken = await user.getIdToken();
 
-    const response = await axiosClient.post(
-      `${API_ROUTES.AUTH}`,
-      {},
-      {
-        headers: { Authorization: `Bearer ${idToken}` },
-      }
-    );
+      const response = await axiosClient.post(
+        `${API_ROUTES.AUTH}`,
+        {},
+        {
+          headers: { Authorization: `Bearer ${idToken}` },
+        }
+      );
 
-    return {
-      ...response.data,
-      emailVerified: user.emailVerified,
-    };
+      return {
+        ...response.data,
+        emailVerified: user.emailVerified,
+      };
+    } catch (err) {
+      this.handleAuthError(err);
+    }
   }
 
   async loginWithGoogle() {
-    const result = await signInWithPopup(auth, googleProvider);
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
 
-    const user = result.user;
-    const idToken = await user.getIdToken();
+      const user = result.user;
+      const idToken = await user.getIdToken();
 
-    const response = await axiosClient.post(
-      API_ROUTES.AUTH,
-      {
-        email: user.email,
-        name: user.displayName,
-        photoURL: user.photoURL,
-        authMethod: 'google',
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          'Content-Type': 'application/json',
+      const response = await axiosClient.post(
+        API_ROUTES.AUTH,
+        {
+          email: user.email,
+          name: user.displayName,
+          photoURL: user.photoURL,
+          authMethod: 'google',
         },
-      }
-    );
+        {
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
 
-    return {
-      ...response.data,
-      emailVerified: user.emailVerified,
-    };
-  }
-
-  async loginWithPhone(phoneNumber: string, appVerifier: RecaptchaVerifier) {
-    const confirmationResult = await signInWithPhoneNumber(
-      auth,
-      phoneNumber,
-      appVerifier
-    );
-    return confirmationResult;
+      return {
+        ...response.data,
+        emailVerified: user.emailVerified,
+      };
+    } catch (err) {
+      this.handleAuthError(err);
+    }
   }
 
   async logout() {
     await signOut(auth);
+  }
+
+  private handleAuthError(err: unknown): never {
+    if (err instanceof FirebaseError) {
+      switch (err.code) {
+        case FirebaseAuthErrors.EmailAlreadyInUse:
+          throw new Error('This email is already in use. Please log in.');
+        case FirebaseAuthErrors.WrongPassword:
+          throw new Error('Incorrect password. Please try again.');
+        case FirebaseAuthErrors.UserNotFound:
+          throw new Error('No account found with this email. Please register.');
+        default:
+          throw new Error(
+            'An authentication error occurred. Please try again.'
+          );
+      }
+    }
+    throw err;
   }
 }
 

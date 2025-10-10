@@ -5,32 +5,34 @@ import { axiosClient } from '@/config/axios-config';
 class InteractionsService {
   constructor() {}
 
-  async likePost(postId: string) {
+  private async getAuthHeaders() {
     const idToken = await FirebaseAuthService.getIdToken();
+    return {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    };
+  }
+
+  async likePost(postId: string) {
+    const headers = await this.getAuthHeaders();
 
     await axiosClient.post(
       API_ROUTES.POST_WITH_ID_LIKE(postId),
       {},
       {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${idToken}`,
-        },
+        headers,
       }
     );
   }
 
   async dislikePost(postId: string) {
-    const idToken = await FirebaseAuthService.getIdToken();
+    const headers = await this.getAuthHeaders();
 
     await axiosClient.post(
       API_ROUTES.POST_WITH_ID_DISLIKE(postId),
       {},
       {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${idToken}`,
-        },
+        headers,
       }
     );
   }

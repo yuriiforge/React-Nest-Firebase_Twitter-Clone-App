@@ -14,27 +14,29 @@ import {
 import FirebaseAuthService from './firebase-auth-service';
 
 class UserService {
-  async getUserInfo(): Promise<User> {
+  private async getAuthHeaders(contentType: string = 'application/json') {
     const idToken = await FirebaseAuthService.getIdToken();
+    return {
+      'Content-Type': contentType,
+      Authorization: `Bearer ${idToken}`,
+    };
+  }
+
+  async getUserInfo(): Promise<User> {
+    const headers = await this.getAuthHeaders();
 
     const response = await axiosClient.get(API_ROUTES.MY_PROFILE, {
-      headers: {
-        Authorization: `Bearer ${idToken}`,
-        'Content-Type': 'multipart/form-data',
-      },
+      headers,
     });
 
     return response.data;
   }
 
   async getUserById(userId: string): Promise<User> {
-    const idToken = await FirebaseAuthService.getIdToken();
+    const headers = await this.getAuthHeaders();
 
     const response = await axiosClient.get(API_ROUTES.USER_PROFILE(userId), {
-      headers: {
-        Authorization: `Bearer ${idToken}`,
-        'Content-Type': 'multipart/form-data',
-      },
+      headers,
     });
 
     return response.data;
@@ -110,27 +112,7 @@ class UserService {
 
       return { success: true };
     } catch (error: unknown) {
-      console.error('Error changing password:', error);
-
-      if (error instanceof FirebaseError) {
-        const err = error as { code: string; message?: string };
-
-        if (err.code === FirebaseAuthErrors.WrongPassword) {
-          throw new Error('Incorrect current password');
-        }
-
-        if (err.code === FirebaseAuthErrors.WeakPassword) {
-          throw new Error('Password is too weak');
-        }
-
-        if (err.code === FirebaseAuthErrors.RequiresRecentLogin) {
-          throw new Error('Please log in again before changing your password');
-        }
-
-        throw new Error(err.message || 'Failed to change password');
-      }
-
-      throw new Error('Unexpected error while changing password');
+      this.handleAuthError(error);
     }
   }
 
@@ -139,13 +121,30 @@ class UserService {
       await sendPasswordResetEmail(auth, email);
       return true;
     } catch (err) {
-      console.error('Failed to send password reset email', err);
-
-      let message = 'Failed to send password reset email';
-      if (err instanceof Error) message = err.message;
-
-      throw new Error(message);
+      this.handleAuthError(err);
     }
+  }
+
+  private handleAuthError(err: unknown): never {
+    if (err instanceof FirebaseError) {
+      switch (err.code) {
+        case FirebaseAuthErrors.WeakPassword:
+          throw new Error('Password is too weak');
+        case FirebaseAuthErrors.WrongPassword:
+          throw new Error('Incorrect password. Please try again.');
+        case FirebaseAuthErrors.RequiresRecentLogin:
+          throw new Error('Please log in again before changing your password');
+        case FirebaseAuthErrors.UserNotFound:
+          throw new Error('No account found with this email. Please register.');
+        case FirebaseAuthErrors.TooManyRequests:
+          throw new Error('Too many requests. Please try again later.');
+        default:
+          throw new Error(err.message || 'Authentication error');
+      }
+    }
+    if (err instanceof Error) throw err;
+
+    throw new Error('Unexpected error occurred.');
   }
 }
 
