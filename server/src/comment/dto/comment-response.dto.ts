@@ -11,6 +11,9 @@ export class CommentResponseDto {
   postId: string;
 
   @Expose()
+  parentId: string;
+
+  @Expose()
   text: string;
 
   @Expose()

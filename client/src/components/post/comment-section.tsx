@@ -8,6 +8,7 @@ import { useUserStore } from '@/lib/store/user-store';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
 import { CommentItem } from './comment-item';
+import type { PostCommentWithUser } from '@/types/post-comment';
 
 interface Props {
   postId: string;
@@ -16,6 +17,9 @@ interface Props {
 const CommentSection = ({ postId }: Props) => {
   const { user } = useUserStore();
   const [text, setText] = useState('');
+  const [visibleReplies, setVisibleReplies] = useState<Record<string, boolean>>(
+    {}
+  );
   const navigate = useNavigate();
   const {
     data: comments,
@@ -27,8 +31,15 @@ const CommentSection = ({ postId }: Props) => {
   });
 
   const { mutate: addComment, isPending } = useMutation({
-    mutationFn: (newComment: { text: string; postId: string }) =>
-      commentsService.createComment(postId, newComment),
+    mutationFn: (newComment: {
+      text: string;
+      postId: string;
+      parentId?: string;
+    }) =>
+      commentsService.createComment(newComment.postId, {
+        text: newComment.text,
+        parentId: newComment.parentId,
+      }),
     onSuccess: () => {
       setText('');
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
@@ -46,6 +57,17 @@ const CommentSection = ({ postId }: Props) => {
     }
   };
 
+  const handleReply = (data: { text: string; parentId: string }) => {
+    addComment({ text: data.text, postId, parentId: data.parentId });
+  };
+
+  const toggleReplies = (commentId: string) => {
+    setVisibleReplies((prev) => ({
+      ...prev,
+      [commentId]: !prev[commentId],
+    }));
+  };
+
   const onUserSelect = (userId: string) => {
     navigate(ROUTES.USER_PROFILE(userId));
   };
@@ -58,11 +80,21 @@ const CommentSection = ({ postId }: Props) => {
     return <p className="text-red-500">Failed to load comments.</p>;
   }
 
+  const topLevelComments = comments?.filter((c) => !c.parentId);
+  const repliesMap = comments?.reduce((acc, c) => {
+    if (c.parentId) {
+      acc[c.parentId] = acc[c.parentId] || [];
+      acc[c.parentId].push(c);
+    }
+    return acc;
+  }, {} as Record<string, PostCommentWithUser[]>);
+
   return (
     <div className="mt-8">
       <h3 className="text-xl font-bold mb-4 text-white">
-        Comments ({comments?.length})
+        Comments ({comments?.length ?? 0})
       </h3>
+
       {/* Comment submission form */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-2 mb-6">
         <Textarea
@@ -79,20 +111,48 @@ const CommentSection = ({ postId }: Props) => {
           {isPending ? 'Posting...' : 'Post Comment'}
         </Button>
       </form>
+
       {/* List of comments */}
-      <div className="space-y-4 ">
-        {isLoading ? (
-          <p className="text-gray-400">Loading comments...</p>
-        ) : comments?.length === 0 ? (
+      <div className="space-y-4">
+        {topLevelComments?.length === 0 ? (
           <p className="text-gray-500 text-sm">No comments yet.</p>
         ) : (
-          comments?.map((comment) => (
-            <CommentItem
-              key={comment.id}
-              comment={comment}
-              currentUserId={user?.id}
-              onUserSelect={onUserSelect}
-            />
+          topLevelComments?.map((comment) => (
+            <div key={comment.id} className="space-y-2">
+              {/* Top-level comment */}
+              <CommentItem
+                comment={comment}
+                currentUserId={user?.id}
+                onUserSelect={onUserSelect}
+                onReply={handleReply}
+              />
+
+              {/* Replies to this comment */}
+              {repliesMap && repliesMap[comment.id]?.length > 0 && (
+                <Button
+                  onClick={() => toggleReplies(comment.id)}
+                  className="text-xs text-blue-400 hover:underline"
+                  variant="link"
+                >
+                  {visibleReplies[comment.id]
+                    ? 'Hide replies'
+                    : `Show replies (${repliesMap[comment.id].length})`}
+                </Button>
+              )}
+
+              {visibleReplies[comment.id] &&
+                repliesMap &&
+                repliesMap[comment.id]?.map((reply) => (
+                  <div key={reply.id} className="ml-6">
+                    <CommentItem
+                      comment={reply}
+                      currentUserId={user?.id}
+                      onUserSelect={onUserSelect}
+                      onReply={handleReply}
+                    />
+                  </div>
+                ))}
+            </div>
           ))
         )}
       </div>
