@@ -1,5 +1,6 @@
 import type { Post } from '@/types/post';
 import { SimplePostCard } from './simple-post-card';
+import { ErrorMessage } from '../error-component';
 
 interface Props {
   posts: Post[];
@@ -7,7 +8,7 @@ interface Props {
 
 const SimplePostsList = ({ posts }: Props) => {
   if (!posts || posts.length === 0) {
-    return <p className="text-gray-400 text-center">No posts available.</p>;
+    return <ErrorMessage message="Posts are not available :(" />;
   }
 
   return (

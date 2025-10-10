@@ -2,15 +2,26 @@ import { postService } from '@/services/post-service';
 import { useQuery } from '@tanstack/react-query';
 import PostsWithAuthorsList from './posts-list';
 import { Button } from '../ui/button';
+import { QUERY_KEYS } from '@/lib/constants/query-keys';
+import PostWithAuthorSkeleton from './post-with-author-skeleton';
+import { ErrorMessage } from '../error-component';
 
 const AllPosts = () => {
   const { data, isLoading, error } = useQuery({
-    queryKey: ['all-posts'],
+    queryKey: [QUERY_KEYS.ALL_POSTS],
     queryFn: async () => await postService.getAllPostsWithAuthors(),
   });
 
-  if (isLoading) return <p className="text-gray-400">Loading...</p>;
-  if (error) return <p className="text-red-500">Failed to load posts</p>;
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        {[...Array(3)].map((_, i) => (
+          <PostWithAuthorSkeleton key={i} />
+        ))}
+      </div>
+    );
+  }
+  if (error) return <ErrorMessage />;
 
   return (
     <>

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { interactionsService } from '@/services/interactions-service';
 import type { Post } from '@/types/post';
+import { QUERY_KEYS } from '../constants/query-keys';
 
 type Context = {
   previousPost: Post | undefined;
@@ -11,18 +12,30 @@ export const usePostInteraction = (postId: string, userId: string) => {
 
   const commonMutationOptions = {
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ['post', postId] });
-      return { previousPost: queryClient.getQueryData<Post>(['post', postId]) };
+      await queryClient.cancelQueries({
+        queryKey: [QUERY_KEYS.SINGLE_POST, postId],
+      });
+      return {
+        previousPost: queryClient.getQueryData<Post>([
+          QUERY_KEYS.SINGLE_POST,
+          postId,
+        ]),
+      };
     },
     onError: (_err: Error, _variables: void, context: Context | undefined) => {
       if (context?.previousPost) {
-        queryClient.setQueryData(['post', postId], context.previousPost);
+        queryClient.setQueryData(
+          [QUERY_KEYS.SINGLE_POST, postId],
+          context.previousPost
+        );
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['post', postId] });
-      queryClient.invalidateQueries({ queryKey: ['all-posts'] });
-      queryClient.invalidateQueries({ queryKey: ['my-posts'] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.SINGLE_POST, postId],
+      });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ALL_POSTS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.MY_POSTS] });
     },
   };
 
@@ -32,7 +45,7 @@ export const usePostInteraction = (postId: string, userId: string) => {
     onMutate: async () => {
       const context = await commonMutationOptions.onMutate();
       queryClient.setQueryData<Post | undefined>(
-        ['post', postId],
+        [QUERY_KEYS.SINGLE_POST, postId],
         (oldPost) => {
           if (!oldPost) return;
           const hasLiked = oldPost.likedBy?.includes(userId);
@@ -60,7 +73,7 @@ export const usePostInteraction = (postId: string, userId: string) => {
     onMutate: async () => {
       const context = await commonMutationOptions.onMutate();
       queryClient.setQueryData<Post | undefined>(
-        ['post', postId],
+        [QUERY_KEYS.SINGLE_POST, postId],
         (oldPost) => {
           if (!oldPost) return;
           const hasLiked = oldPost.likedBy?.includes(userId);

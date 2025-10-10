@@ -9,7 +9,8 @@ import { ErrorMessage } from '../error-component';
 import CommentForm from './comment-form';
 import CommentWithReplies from './comments-with-replies';
 import { useMemo } from 'react';
-import Loader from '../Loader';
+import { QUERY_KEYS } from '@/lib/constants/query-keys';
+import Loader from '../loader';
 
 interface Props {
   postId: string;
@@ -24,7 +25,7 @@ const CommentSection = ({ postId }: Props) => {
     isLoading,
     error,
   } = useQuery({
-    queryKey: ['comments', postId],
+    queryKey: [QUERY_KEYS.COMMENTS, postId],
     queryFn: () => commentsService.getCommentsForPost(postId),
   });
 
@@ -39,8 +40,10 @@ const CommentSection = ({ postId }: Props) => {
         parentId: newComment.parentId,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['comments', postId] });
-      queryClient.invalidateQueries({ queryKey: ['post', postId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COMMENTS, postId],
+      });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.POSTS, postId] });
     },
     onError: (error) => {
       console.error('Failed to post comment:', error);

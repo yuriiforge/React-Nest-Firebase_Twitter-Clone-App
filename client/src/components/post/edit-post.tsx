@@ -17,6 +17,7 @@ import { useMutation } from '@tanstack/react-query';
 import { queryClient } from '@/config/query-client-config';
 import { postService } from '@/services/post-service';
 import ImagePicker from '../ui/image-picker';
+import { QUERY_KEYS } from '@/lib/constants/query-keys';
 
 interface Props {
   post: Post;
@@ -36,7 +37,9 @@ const EditPostForm = ({ post, onCancel }: Props) => {
   const { mutate: updatePost, isPending: isUpdating } = useMutation({
     mutationFn: (data: PostSchema) => postService.updatePost(post.id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['post', post.id] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.SINGLE_POST, post.id],
+      });
       onCancel();
     },
     onError: (error) => {

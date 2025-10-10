@@ -10,7 +10,6 @@ const Header = () => {
   return (
     <header className="w-full bg-gray-700  text-blue-900 shadow-md">
       <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
-        {/* Logo / Brand */}
         <Link to={ROUTES.BASE} className="flex items-center gap-2">
           <span className="text-2xl font-bold text-blue-400 tracking-wide">
             MyApp
@@ -18,7 +17,6 @@ const Header = () => {
           <span className="text-gray-400 text-sm">beta</span>
         </Link>
 
-        {/* Navigation */}
         {user && (
           <nav className="hidden md:flex items-center gap-8 text-gray-300">
             <Link

@@ -15,6 +15,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { handleAppError } from '@/lib/utils/handleAppError';
 import { postService } from '@/services/post-service';
+import { useMutation } from '@tanstack/react-query';
+import { queryClient } from '@/config/query-client-config';
+import toast from 'react-hot-toast';
+import { QUERY_KEYS } from '@/lib/constants/query-keys';
 
 const AddNewPost = () => {
   const form = useForm<PostSchema>({
@@ -28,14 +32,21 @@ const AddNewPost = () => {
 
   const [preview, setPreview] = useState<string | null>(null);
 
-  const onSubmit = async (data: PostSchema) => {
-    try {
-      await postService.createPost(data);
+  const { mutate: createPost, isPending } = useMutation({
+    mutationFn: (data: PostSchema) => postService.createPost(data),
+    onSuccess: () => {
+      toast.success('Post created successfully!');
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.POSTS] });
       form.reset();
       setPreview(null);
-    } catch (error) {
-      handleAppError(error);
-    }
+    },
+    onError: (error) => {
+      handleAppError(error, 'Failed to create post');
+    },
+  });
+
+  const onSubmit = (data: PostSchema) => {
+    createPost(data);
   };
   return (
     <Form {...form}>
@@ -124,6 +135,7 @@ const AddNewPost = () => {
         {/* Submit Button */}
         <Button
           type="submit"
+          disabled={isPending}
           className="self-start bg-blue-500 hover:bg-blue-600 text-white"
         >
           Create Post

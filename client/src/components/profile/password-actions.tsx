@@ -9,6 +9,7 @@ import {
   type PasswordActionsForm,
 } from '@/lib/schemas/password-actions-schema';
 import toast from 'react-hot-toast';
+import { useMutation } from '@tanstack/react-query';
 
 const PasswordActions = () => {
   const {
@@ -20,24 +21,33 @@ const PasswordActions = () => {
     resolver: zodResolver(passworActionsdSchema),
   });
 
-  const onSubmit = async (data: PasswordActionsForm) => {
-    const toastId = toast.loading('Updating password...');
-
-    try {
-      await userService.changePassword({
+  const { mutate, isPending } = useMutation({
+    mutationFn: (data: PasswordActionsForm) =>
+      userService.changePassword({
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
+      }),
+
+    onMutate: () => {
+      toast.loading('Updating password...', { id: 'update-password' });
+    },
+
+    onSuccess: () => {
+      toast.success('Password updated successfully!', {
+        id: 'update-password',
       });
-      toast.success('Password updated successfully!', { id: toastId });
       reset();
-    } catch (err) {
-      console.error(err);
+    },
 
+    onError: (error: unknown) => {
       let message = 'Failed to update password';
-      if (err instanceof Error) message = err.message;
+      if (error instanceof Error) message = error.message;
+      toast.error(message, { id: 'update-password' });
+    },
+  });
 
-      toast.error(message, { id: toastId });
-    }
+  const onSubmit = (data: PasswordActionsForm) => {
+    mutate(data);
   };
 
   return (
@@ -82,7 +92,7 @@ const PasswordActions = () => {
 
       <Button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isPending}
         className="w-40 bg-sky-500 hover:bg-sky-600"
       >
         {isSubmitting ? 'Updating...' : 'Update Password'}
