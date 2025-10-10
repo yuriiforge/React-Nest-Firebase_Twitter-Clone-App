@@ -20,6 +20,7 @@ import { useUserStore } from '@/lib/store/user-store';
 import { handleAppError } from '@/lib/utils/handleAppError';
 import toast from 'react-hot-toast';
 import ResetPasswordModal from '@/components/auth/reset-password';
+import { useMutation } from '@tanstack/react-query';
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -32,15 +33,20 @@ const LoginPage = () => {
     },
   });
 
-  const onSubmit = async (data: LoginSchema) => {
-    try {
-      const user = await authService.login(data);
+  const loginMutation = useMutation({
+    mutationFn: (data: LoginSchema) => authService.login(data),
+    onSuccess: (user) => {
       setUser(user);
       toast.success(`Welcome back, ${user.firstName}!`);
       navigate(ROUTES.FEED);
-    } catch (err: unknown) {
-      handleAppError(err, 'Failed to login');
-    }
+    },
+    onError: (err: unknown) => {
+      handleAppError(err);
+    },
+  });
+
+  const onSubmit = (data: LoginSchema) => {
+    loginMutation.mutate(data);
   };
 
   return (

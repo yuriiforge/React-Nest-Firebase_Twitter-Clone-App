@@ -21,6 +21,7 @@ import { authService } from '@/services/auth-service';
 import { useUserStore } from '@/lib/store/user-store';
 import toast from 'react-hot-toast';
 import { handleAppError } from '@/lib/utils/handleAppError';
+import { useMutation } from '@tanstack/react-query';
 
 const RegisterPage = () => {
   const { setUser } = useUserStore();
@@ -36,15 +37,20 @@ const RegisterPage = () => {
     },
   });
 
-  const onSubmit = async (data: RegisterSchema) => {
-    try {
-      const user = await authService.register(data);
+  const registerMutation = useMutation({
+    mutationFn: (data: RegisterSchema) => authService.register(data),
+    onSuccess: (user) => {
       setUser(user);
       toast.success(`Welcome, ${user.firstName}!`);
       navigate(ROUTES.FEED);
-    } catch (err: unknown) {
+    },
+    onError: (err: unknown) => {
       handleAppError(err, 'Failed to register');
-    }
+    },
+  });
+
+  const onSubmit = (data: RegisterSchema) => {
+    registerMutation.mutate(data);
   };
 
   return (
