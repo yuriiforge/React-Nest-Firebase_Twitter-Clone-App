@@ -6,6 +6,7 @@ import SimplePostsList from '@/components/feed/simple-posts-list';
 import { ErrorMessage } from '@/components/error-component';
 import UserProfileSkeleton from '@/components/profile/user-profile-skeleton';
 import PostSkeleton from '@/components/post/post-skeleton';
+import { QUERY_KEYS } from '@/lib/constants/query-keys';
 
 const UserProfilePage = () => {
   const { id } = useParams<{ id: string }>();
@@ -15,7 +16,7 @@ const UserProfilePage = () => {
     isLoading: isUserLoading,
     isError: isUserError,
   } = useQuery({
-    queryKey: ['user', id],
+    queryKey: [QUERY_KEYS.USER, id],
     queryFn: () => userService.getUserById(id!),
     enabled: !!id,
   });
@@ -25,7 +26,7 @@ const UserProfilePage = () => {
     isLoading: isPostsLoading,
     isError: isPostsError,
   } = useQuery({
-    queryKey: ['user-posts', id],
+    queryKey: [QUERY_KEYS.USER_POSTS, id],
     queryFn: () => postService.getPostsOfUser(id!),
     enabled: !!id,
   });

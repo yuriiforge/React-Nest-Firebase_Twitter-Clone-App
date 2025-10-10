@@ -8,7 +8,6 @@ const HomePage = () => {
   const { user, setUser } = useUserStore();
 
   const handleVerified = () => {
-    // Update the user in the store to mark email as verified
     if (user) {
       setUser({ ...user, emailVerified: true });
     }

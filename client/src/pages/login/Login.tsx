@@ -14,7 +14,7 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { Link, useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
 import AuthLayout from '@/components/auth/auth-layout';
-import { loginSchema, type LoginSchema } from './login-schema';
+import { loginSchema, type LoginSchema } from '../../lib/schemas/login-schema';
 import { authService } from '@/services/auth-service';
 import { useUserStore } from '@/lib/store/user-store';
 import { handleAppError } from '@/lib/utils/handleAppError';

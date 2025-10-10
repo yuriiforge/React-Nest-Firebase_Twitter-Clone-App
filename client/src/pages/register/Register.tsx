@@ -15,7 +15,10 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { Link, useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
 import AuthLayout from '@/components/auth/auth-layout';
-import { registerSchema, type RegisterSchema } from './register-schema';
+import {
+  registerSchema,
+  type RegisterSchema,
+} from '../../lib/schemas/register-schema';
 import ImagePicker from '@/components/ui/image-picker';
 import { authService } from '@/services/auth-service';
 import { useUserStore } from '@/lib/store/user-store';

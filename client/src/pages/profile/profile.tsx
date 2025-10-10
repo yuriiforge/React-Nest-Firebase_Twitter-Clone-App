@@ -7,9 +7,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { profileSchema, type ProfileSchema } from './profile-schema';
+import {
+  profileSchema,
+  type ProfileSchema,
+} from '../../lib/schemas/profile-schema';
 import DeleteAccountButton from '@/components/profile/delete-account-button';
 import PasswordActions from '@/components/profile/password-actions';
+import { useMutation } from '@tanstack/react-query';
+import { QUERY_KEYS } from '@/lib/constants/query-keys';
+import toast from 'react-hot-toast';
+import { queryClient } from '@/config/query-client-config';
 
 const ProfilePage = () => {
   const { user, setUser, clearUser } = useUserStore();
@@ -30,12 +37,23 @@ const ProfilePage = () => {
 
   const watchedPhoto = watch('photo');
 
+  const { mutate: updateProfile, isPending } = useMutation({
+    mutationFn: (data: ProfileSchema) => userService.updateProfile(data),
+    onSuccess: (updatedUser) => {
+      setUser(updatedUser);
+      toast.success('Profile updated successfully!');
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.USER, user?.id] });
+    },
+    onError: (err: unknown) => {
+      console.error(err);
+      toast.error('Failed to update profile');
+    },
+  });
+
   if (!user) return <div>Please log in to view profile</div>;
 
-  const onSubmit = async (data: ProfileSchema) => {
-    const updatedUser = await userService.updateProfile(data);
-
-    setUser(updatedUser);
+  const onSubmit = (data: ProfileSchema) => {
+    updateProfile(data);
   };
 
   const handleLogout = async () => {
@@ -124,7 +142,7 @@ const ProfilePage = () => {
           <Button
             className="bg-blue-400 hover:bg-blue-600"
             onClick={handleSubmit(onSubmit)}
-            disabled={isSubmitting}
+            disabled={isPending}
           >
             {isSubmitting ? 'Saving...' : 'Save Changes'}
           </Button>

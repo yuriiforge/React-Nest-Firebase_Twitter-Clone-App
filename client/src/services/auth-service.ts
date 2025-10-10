@@ -1,8 +1,8 @@
 import { axiosClient } from '@/config/axios-config';
 import { auth, googleProvider } from '@/config/firebase-config';
 import { API_ROUTES } from '@/lib/constants/api-routes';
-import type { LoginSchema } from '@/pages/login/login-schema';
-import type { RegisterSchema } from '@/pages/register/register-schema';
+import type { LoginSchema } from '@/lib/schemas/login-schema';
+import type { RegisterSchema } from '@/lib/schemas/register-schema';
 import { FirebaseAuthErrors } from '@/types/firebase-auth-errors';
 import { FirebaseError } from 'firebase/app';
 import {

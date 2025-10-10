@@ -9,6 +9,7 @@ import { useUserStore } from '@/lib/store/user-store';
 import { PostContent } from '@/components/post/post-content';
 import { useState } from 'react';
 import CommentSection from '@/components/post/comment-section';
+import { QUERY_KEYS } from '@/lib/constants/query-keys';
 
 const PostDetailsPage = () => {
   const { user } = useUserStore();
@@ -21,7 +22,7 @@ const PostDetailsPage = () => {
     isLoading,
     error,
   } = useQuery({
-    queryKey: ['post', postId],
+    queryKey: [QUERY_KEYS.SINGLE_POST, postId],
     queryFn: async () => {
       if (!postId) throw new Error('Post ID missing');
       return await postService.getPostWithAuthorById(postId);
