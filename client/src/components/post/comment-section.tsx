@@ -6,6 +6,8 @@ import { Textarea } from '../ui/textarea';
 import { Button } from '../ui/button';
 import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
 import { useUserStore } from '@/lib/store/user-store';
+import { useNavigate } from 'react-router';
+import { ROUTES } from '@/lib/constants/routes';
 
 interface Props {
   postId: string;
@@ -14,6 +16,7 @@ interface Props {
 const CommentSection = ({ postId }: Props) => {
   const { user } = useUserStore();
   const [text, setText] = useState('');
+  const navigate = useNavigate();
   const {
     data: comments,
     isLoading,
@@ -43,6 +46,10 @@ const CommentSection = ({ postId }: Props) => {
     }
   };
 
+  const onUserSelect = (userId: string) => {
+    navigate(ROUTES.USER_PROFILE(userId));
+  };
+
   if (isLoading) {
     return <p className="text-gray-400">Loading comments...</p>;
   }
@@ -67,13 +74,13 @@ const CommentSection = ({ postId }: Props) => {
         <Button
           type="submit"
           disabled={isPending || !text.trim()}
-          className="self-end"
+          className="self-end bg-blue-500 hover:bg-blue-600"
         >
           {isPending ? 'Posting...' : 'Post Comment'}
         </Button>
       </form>
       {/* List of comments */}
-      <div className="space-y-4">
+      <div className="space-y-4 ">
         {isLoading ? (
           <p className="text-gray-400">Loading comments...</p>
         ) : comments?.length === 0 ? (
@@ -90,6 +97,7 @@ const CommentSection = ({ postId }: Props) => {
                     src={comment.user.photoURL || '/default.jpg'}
                     alt="Author image"
                     className="w-8 h-8 rounded-full"
+                    onClick={() => onUserSelect(comment.userId)}
                   />
                   <div>
                     <p className="font-semibold text-sm">
