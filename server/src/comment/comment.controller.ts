@@ -16,6 +16,7 @@ import { CreateCommentDto } from './dto/create-comment.dto';
 import { plainToInstance } from 'class-transformer';
 import { CommentResponseDto } from './dto/comment-response.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
+import { CommentWithUserResponseDto } from './dto/comment-with-user-response.dto';
 
 @Controller('posts/:postId/comments')
 export class CommentController {
@@ -46,8 +47,10 @@ export class CommentController {
   async getCommentsForPost(
     @Param('postId') postId: string,
   ): Promise<CommentResponseDto[]> {
-    const comments = await this.commentService.getCommentsForPost(postId);
-    return plainToInstance(CommentResponseDto, comments, {
+    const comments =
+      await this.commentService.getCommentsForPostWithUser(postId);
+
+    return plainToInstance(CommentWithUserResponseDto, comments, {
       excludeExtraneousValues: true,
     });
   }

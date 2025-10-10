@@ -6,12 +6,14 @@ import {
 import { CommentRepository } from './comment.repository';
 import { PostRepository } from '../post/post.repository';
 import { Comment } from './entities/comment.entity';
+import { UserRepository } from '../user/user.repository';
 
 @Injectable()
 export class CommentService {
   constructor(
     private readonly commentRepository: CommentRepository,
     private readonly postRepository: PostRepository,
+    private readonly userRepository: UserRepository,
   ) {}
 
   async createComment(
@@ -33,6 +35,41 @@ export class CommentService {
 
   async getCommentsForPost(postId: string): Promise<Comment[]> {
     return this.commentRepository.findAllByPostId(postId);
+  }
+
+  async getCommentsForPostWithUser(postId: string) {
+    const comments = await this.commentRepository.findAllByPostId(postId);
+
+    const commentsWithUser = await Promise.all(
+      comments.map(async (comment) => {
+        try {
+          const userRecord = await this.userRepository.findById(comment.userId);
+
+          return {
+            ...comment,
+            updatedAt: comment.updatedAt?.toDate() ?? null,
+            user: {
+              id: userRecord?.id,
+              firstName: userRecord?.firstName,
+              lastName: userRecord?.lastName,
+              photoURL: userRecord?.photoURL,
+            },
+          };
+        } catch (err) {
+          console.error('Failed to fetch user for comment:', err);
+          return {
+            ...comment,
+            user: {
+              uid: comment.userId,
+              displayName: 'Unknown user',
+              photoURL: null,
+            },
+          };
+        }
+      }),
+    );
+
+    return commentsWithUser;
   }
 
   async updateComment(

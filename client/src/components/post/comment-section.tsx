@@ -5,12 +5,14 @@ import { useState } from 'react';
 import { Textarea } from '../ui/textarea';
 import { Button } from '../ui/button';
 import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
+import { useUserStore } from '@/lib/store/user-store';
 
 interface Props {
   postId: string;
 }
 
 const CommentSection = ({ postId }: Props) => {
+  const { user } = useUserStore();
   const [text, setText] = useState('');
   const {
     data: comments,
@@ -48,12 +50,12 @@ const CommentSection = ({ postId }: Props) => {
   if (error) {
     return <p className="text-red-500">Failed to load comments.</p>;
   }
+
   return (
     <div className="mt-8">
       <h3 className="text-xl font-bold mb-4 text-white">
         Comments ({comments?.length})
       </h3>
-
       {/* Comment submission form */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-2 mb-6">
         <Textarea
@@ -70,7 +72,6 @@ const CommentSection = ({ postId }: Props) => {
           {isPending ? 'Posting...' : 'Post Comment'}
         </Button>
       </form>
-
       {/* List of comments */}
       <div className="space-y-4">
         {isLoading ? (
@@ -78,26 +79,34 @@ const CommentSection = ({ postId }: Props) => {
         ) : comments?.length === 0 ? (
           <p className="text-gray-500 text-sm">No comments yet.</p>
         ) : (
-          comments?.map((comment) => (
-            <div
-              key={comment.id}
-              className="bg-gray-700 p-3 rounded-lg text-white"
-            >
-              <div className="flex items-center gap-3 mb-2">
-                {/* You would fetch/pass author details here */}
-                {/* <img src={comment.author.avatar} className="w-8 h-8 rounded-full" /> */}
-                <div>
-                  <p className="font-semibold text-sm">Author Name</p>
-                  <p className="text-xs text-gray-400">
-                    {formatTimeAgo(comment.updatedAt)}
-                  </p>
+          comments?.map((comment) => {
+            return (
+              <div
+                key={comment.id}
+                className="bg-gray-700 p-3 rounded-lg text-white"
+              >
+                <div className="flex items-center gap-3 mb-2">
+                  <img
+                    src={comment.user.photoURL || '/default.jpg'}
+                    alt="Author image"
+                    className="w-8 h-8 rounded-full"
+                  />
+                  <div>
+                    <p className="font-semibold text-sm">
+                      {comment.user.firstName} {comment.user.lastName}
+                      {user?.id === comment.userId ? ' (me)' : ''}
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      {formatTimeAgo(comment.updatedAt)}
+                    </p>
+                  </div>
                 </div>
+                <p className="text-gray-300 whitespace-pre-wrap">
+                  {comment.text}
+                </p>
               </div>
-              <p className="text-gray-300 whitespace-pre-wrap">
-                {comment.text}
-              </p>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
     </div>

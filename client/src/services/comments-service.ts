@@ -1,12 +1,12 @@
 import { axiosClient } from '@/config/axios-config';
 import { API_ROUTES } from '@/lib/constants/api-routes';
-import type { PostComment } from '@/types/post-comment';
+import type { PostCommentWithUser } from '@/types/post-comment';
 import FirebaseAuthService from './firebase-auth-service';
 
 class CommentsService {
   constructor() {}
 
-  async getCommentsForPost(postId: string): Promise<PostComment[]> {
+  async getCommentsForPost(postId: string): Promise<PostCommentWithUser[]> {
     const response = await axiosClient.get(API_ROUTES.POST_COMMENTS(postId));
 
     return response.data;
