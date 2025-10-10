@@ -32,7 +32,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
   };
 
   return (
-    <div className="bg-gray-700 p-3 rounded-lg text-white">
+    <div className="bg-gray-700 p-3 rounded-lg text-white m-3">
       <div className="flex items-center gap-3 mb-2">
         <img
           src={comment.user.photoURL || '/default.jpg'}

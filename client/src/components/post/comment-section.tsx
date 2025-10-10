@@ -1,14 +1,15 @@
 import { queryClient } from '@/config/query-client-config';
 import { commentsService } from '@/services/comments-service';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Textarea } from '../ui/textarea';
-import { Button } from '../ui/button';
 import { useUserStore } from '@/lib/store/user-store';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
-import { CommentItem } from './comment-item';
 import type { PostCommentWithUser } from '@/types/post-comment';
+import { ErrorMessage } from '../error-component';
+import CommentForm from './comment-form';
+import CommentWithReplies from './comments-with-replies';
+import { useMemo } from 'react';
+import Loader from '../Loader';
 
 interface Props {
   postId: string;
@@ -16,10 +17,7 @@ interface Props {
 
 const CommentSection = ({ postId }: Props) => {
   const { user } = useUserStore();
-  const [text, setText] = useState('');
-  const [visibleReplies, setVisibleReplies] = useState<Record<string, boolean>>(
-    {}
-  );
+
   const navigate = useNavigate();
   const {
     data: comments,
@@ -41,7 +39,6 @@ const CommentSection = ({ postId }: Props) => {
         parentId: newComment.parentId,
       }),
     onSuccess: () => {
-      setText('');
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
       queryClient.invalidateQueries({ queryKey: ['post', postId] });
     },
@@ -50,44 +47,44 @@ const CommentSection = ({ postId }: Props) => {
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (text.trim()) {
-      addComment({ text, postId });
-    }
-  };
-
   const handleReply = (data: { text: string; parentId: string }) => {
     addComment({ text: data.text, postId, parentId: data.parentId });
-  };
-
-  const toggleReplies = (commentId: string) => {
-    setVisibleReplies((prev) => ({
-      ...prev,
-      [commentId]: !prev[commentId],
-    }));
   };
 
   const onUserSelect = (userId: string) => {
     navigate(ROUTES.USER_PROFILE(userId));
   };
 
+  const topLevelComments = useMemo(
+    () => comments?.filter((c) => !c.parentId) || [],
+    [comments]
+  );
+
+  const repliesMap = useMemo(() => {
+    const map: Record<string, PostCommentWithUser[]> = {};
+    comments?.forEach((c) => {
+      if (c.parentId) {
+        map[c.parentId] = map[c.parentId] || [];
+        map[c.parentId].push(c);
+      }
+    });
+    return map;
+  }, [comments]);
+
   if (isLoading) {
-    return <p className="text-gray-400">Loading comments...</p>;
+    return <Loader />;
   }
 
   if (error) {
-    return <p className="text-red-500">Failed to load comments.</p>;
+    return (
+      <ErrorMessage
+        message="Failed to load comments."
+        onRetry={() =>
+          queryClient.invalidateQueries({ queryKey: ['comments', postId] })
+        }
+      />
+    );
   }
-
-  const topLevelComments = comments?.filter((c) => !c.parentId);
-  const repliesMap = comments?.reduce((acc, c) => {
-    if (c.parentId) {
-      acc[c.parentId] = acc[c.parentId] || [];
-      acc[c.parentId].push(c);
-    }
-    return acc;
-  }, {} as Record<string, PostCommentWithUser[]>);
 
   return (
     <div className="mt-8">
@@ -95,67 +92,22 @@ const CommentSection = ({ postId }: Props) => {
         Comments ({comments?.length ?? 0})
       </h3>
 
-      {/* Comment submission form */}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2 mb-6">
-        <Textarea
-          placeholder="Write a comment..."
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          disabled={isPending}
+      <CommentForm
+        onSubmit={(text) => addComment({ text, postId })}
+        isSubmitting={isPending}
+        placeholder="Type your text ..."
+      />
+
+      {topLevelComments?.map((comment) => (
+        <CommentWithReplies
+          key={comment.id}
+          comment={comment}
+          replies={repliesMap?.[comment.id] || []}
+          currentUserId={user?.id}
+          onUserSelect={onUserSelect}
+          onReply={handleReply}
         />
-        <Button
-          type="submit"
-          disabled={isPending || !text.trim()}
-          className="self-end bg-blue-500 hover:bg-blue-600"
-        >
-          {isPending ? 'Posting...' : 'Post Comment'}
-        </Button>
-      </form>
-
-      {/* List of comments */}
-      <div className="space-y-4">
-        {topLevelComments?.length === 0 ? (
-          <p className="text-gray-500 text-sm">No comments yet.</p>
-        ) : (
-          topLevelComments?.map((comment) => (
-            <div key={comment.id} className="space-y-2">
-              {/* Top-level comment */}
-              <CommentItem
-                comment={comment}
-                currentUserId={user?.id}
-                onUserSelect={onUserSelect}
-                onReply={handleReply}
-              />
-
-              {/* Replies to this comment */}
-              {repliesMap && repliesMap[comment.id]?.length > 0 && (
-                <Button
-                  onClick={() => toggleReplies(comment.id)}
-                  className="text-xs text-blue-400 hover:underline"
-                  variant="link"
-                >
-                  {visibleReplies[comment.id]
-                    ? 'Hide replies'
-                    : `Show replies (${repliesMap[comment.id].length})`}
-                </Button>
-              )}
-
-              {visibleReplies[comment.id] &&
-                repliesMap &&
-                repliesMap[comment.id]?.map((reply) => (
-                  <div key={reply.id} className="ml-6">
-                    <CommentItem
-                      comment={reply}
-                      currentUserId={user?.id}
-                      onUserSelect={onUserSelect}
-                      onReply={handleReply}
-                    />
-                  </div>
-                ))}
-            </div>
-          ))
-        )}
-      </div>
+      ))}
     </div>
   );
 };
