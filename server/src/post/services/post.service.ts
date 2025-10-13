@@ -10,6 +10,7 @@ import { getStorage } from 'firebase-admin/storage';
 import { Post } from '../entities/post';
 import { UserRepository } from '../../user/user.repository';
 import { PostWithAuthor } from '../entities/post-with-author';
+import { PostSortType } from '../types/post-sort.type';
 
 @Injectable()
 export class PostService {
@@ -48,9 +49,20 @@ export class PostService {
     }
   }
 
-  async getAllPostsWithAuthors(userId?: string): Promise<PostWithAuthor[]> {
+  async getAllPostsWithAuthors(
+    userId?: string,
+    page = 1,
+    limit = 10,
+    sortBy: PostSortType = 'createdAt',
+  ): Promise<PostWithAuthor[]> {
     try {
-      const posts = await this.postRepository.findAll(userId);
+      const offset = (page - 1) * limit;
+      const posts = await this.postRepository.findAll(
+        userId,
+        offset,
+        limit,
+        sortBy,
+      );
 
       const enrichedPosts = await Promise.all(
         posts.map(async (post) => {
@@ -74,9 +86,20 @@ export class PostService {
     }
   }
 
-  async getAllPostsOfUser(userId: string): Promise<Post[]> {
+  async getAllPostsOfUser(
+    userId: string,
+    page = 1,
+    limit = 12,
+    sortBy: PostSortType = 'createdAt',
+  ): Promise<Post[]> {
     try {
-      const posts = await this.postRepository.findAll(userId);
+      const offset = (page - 1) * limit;
+      const posts = await this.postRepository.findAll(
+        userId,
+        offset,
+        limit,
+        sortBy,
+      );
       return posts;
     } catch (err) {
       console.error('Failed to fetch user posts:', err);

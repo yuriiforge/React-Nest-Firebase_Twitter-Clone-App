@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   Req,
   UploadedFile,
   UseGuards,
@@ -21,6 +22,7 @@ import { PostResponseDto } from './dto/post-response.dto';
 import { plainToInstance } from 'class-transformer';
 import { PostWithAuthorResponseDto } from './dto/post-with-author-response.dto';
 import { InteractionService } from './services/interaction.service';
+import { type PostSortType } from './types/post-sort.type';
 
 @Controller('posts')
 export class PostController {
@@ -44,8 +46,17 @@ export class PostController {
 
   @Get()
   @UseGuards(FirebaseAuthGuard)
-  async getAllPostsWithAuthors(): Promise<PostWithAuthorResponseDto[]> {
-    const posts = await this.postService.getAllPostsWithAuthors();
+  async getAllPostsWithAuthors(
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('sortBy') sortBy: PostSortType = 'createdAt',
+  ): Promise<PostWithAuthorResponseDto[]> {
+    const posts = await this.postService.getAllPostsWithAuthors(
+      undefined,
+      Number(page),
+      Number(limit),
+      sortBy,
+    );
     return plainToInstance(PostWithAuthorResponseDto, posts, {
       excludeExtraneousValues: true,
     });
@@ -55,9 +66,17 @@ export class PostController {
   @UseGuards(FirebaseAuthGuard)
   async getMyPosts(
     @Req() req: RequestWithUser,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('sortBy') sortBy: PostSortType = 'createdAt',
   ): Promise<PostWithAuthorResponseDto[]> {
     const uid = req.user.uid;
-    const posts = await this.postService.getAllPostsWithAuthors(uid);
+    const posts = await this.postService.getAllPostsWithAuthors(
+      uid,
+      Number(page),
+      Number(limit),
+      sortBy,
+    );
 
     return plainToInstance(PostWithAuthorResponseDto, posts, {
       excludeExtraneousValues: true,

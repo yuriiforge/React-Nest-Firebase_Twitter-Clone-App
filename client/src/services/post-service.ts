@@ -41,12 +41,18 @@ class PostService {
     return response.data;
   }
 
-  async getAllPostsWithAuthors(): Promise<PostWithAuthor[]> {
+  async getAllPostsWithAuthors(
+    filter?: 'createdAt' | 'likes' | 'comments' | 'dislikes'
+  ): Promise<PostWithAuthor[]> {
     const headers = await this.getAuthHeaders();
 
-    const response = await axiosClient.get(API_ROUTES.POSTS, {
-      headers,
-    });
+    const url = new URL(API_ROUTES.POSTS, import.meta.env.VITE_API_BASE_URL);
+
+    if (filter) {
+      url.searchParams.set('sortBy', filter);
+    }
+
+    const response = await axiosClient.get(url.toString(), { headers });
 
     return response.data;
   }

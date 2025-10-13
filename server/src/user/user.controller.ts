@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Put,
+  Query,
   Req,
   UploadedFile,
   UseGuards,
@@ -20,6 +21,7 @@ import { UserResponseDto } from './dto/user-response.dto';
 import { plainToInstance } from 'class-transformer';
 import { PostService } from '../post/services/post.service';
 import { PostResponseDto } from '../post/dto/post-response.dto';
+import { type PostSortType } from '../post/types/post-sort.type';
 
 @Controller('users')
 export class UserController {
@@ -55,8 +57,18 @@ export class UserController {
 
   @Get(':id/posts')
   @UseGuards(FirebaseAuthGuard)
-  async getPostsOfUser(@Param('id') userId: string) {
-    const posts = await this.postService.getAllPostsOfUser(userId);
+  async getPostsOfUser(
+    @Param('id') userId: string,
+    @Query('page') page = 1,
+    @Query('limit') limit = 12,
+    @Query('sortBy') sortBy: PostSortType = 'createdAt',
+  ) {
+    const posts = await this.postService.getAllPostsOfUser(
+      userId,
+      Number(page),
+      Number(limit),
+      sortBy,
+    );
 
     return plainToInstance(PostResponseDto, posts, {
       excludeExtraneousValues: true,

@@ -3,6 +3,7 @@ import { app } from 'firebase-admin';
 import { Post } from './entities/post';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { PostSortType } from './types/post-sort.type';
 
 @Injectable()
 export class PostRepository {
@@ -12,14 +13,19 @@ export class PostRepository {
     this.collection = firebaseApp.firestore().collection('posts');
   }
 
-  async findAll(userId?: string): Promise<Post[]> {
+  async findAll(
+    userId?: string,
+    offset = 0,
+    limit = 10,
+    sortBy: PostSortType = 'createdAt',
+  ): Promise<Post[]> {
     let query: FirebaseFirestore.Query = this.collection;
 
     if (userId) {
       query = query.where('userId', '==', userId);
     }
 
-    query = query.orderBy('createdAt', 'desc');
+    query = query.orderBy(sortBy, 'desc').offset(offset).limit(limit);
 
     const snapshot = await query.get();
 
