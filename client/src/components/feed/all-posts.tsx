@@ -1,28 +1,48 @@
 import { postService } from '@/services/post-service';
 import { useQuery } from '@tanstack/react-query';
 import PostsWithAuthorsList from './posts-list';
-import { Button } from '../ui/button';
 import { QUERY_KEYS } from '@/lib/constants/query-keys';
 import PostWithAuthorSkeleton from './post-with-author-skeleton';
 import { ErrorMessage } from '../error-component';
-import { useState } from 'react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { useEffect, useState } from 'react';
+
+import type { PostSortOptions } from '@/types/post-sort-options';
+import type { PostWithAuthor } from '@/types/post';
+import { PostFilterSelect } from './post-filter-select';
+import { LoadMoreButton } from './load-more-button';
 
 const AllPosts = () => {
-  const [filter, setFilter] = useState<
-    'createdAt' | 'likes' | 'comments' | 'dislikes'
-  >('createdAt');
+  const [filter, setFilter] = useState<PostSortOptions>('createdAt');
+  const [page, setPage] = useState(1);
+  const limit = 10;
+  const [hasMore, setHasMore] = useState(true);
+  const [allPosts, setAllPosts] = useState<PostWithAuthor[]>([]);
 
   const { data, isLoading, error } = useQuery({
-    queryKey: [QUERY_KEYS.ALL_POSTS, filter],
-    queryFn: async () => await postService.getAllPostsWithAuthors(filter),
+    queryKey: [QUERY_KEYS.ALL_POSTS, filter, page, limit],
+    queryFn: async () => {
+      const response = await postService.getAllPostsWithAuthors(
+        filter,
+        page,
+        limit
+      );
+      setHasMore(response.length === limit);
+      return response;
+    },
   });
+
+  useEffect(() => {
+    if (data) {
+      setAllPosts((prev) => {
+        const combined = page === 1 ? data : [...prev, ...data];
+        const unique = combined.filter(
+          (post, index, self) =>
+            self.findIndex((p) => p.id === post.id) === index
+        );
+        return unique;
+      });
+    }
+  }, [data, page]);
 
   if (isLoading) {
     return (
@@ -37,36 +57,13 @@ const AllPosts = () => {
 
   return (
     <>
-      <div className="flex justify-end mb-4">
-        <label className="text-sm font-medium text-muted-foreground mb-1 mt-2 mr-3">
-          Filter by
-        </label>
-        <Select
-          value={filter}
-          onValueChange={(val) =>
-            setFilter(val as 'createdAt' | 'likes' | 'comments' | 'dislikes')
-          }
-        >
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filter posts" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="createdAt">Most Recent</SelectItem>
-            <SelectItem value="likes">Most Liked</SelectItem>
-            <SelectItem value="comments">Most Commented</SelectItem>
-            <SelectItem value="dislikes">Most Disliked</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <PostsWithAuthorsList posts={data || []} />
-      <div className="flex justify-center mt-4">
-        <Button
-          className="bg-blue-500 hover:bg-blue-600"
-          onClick={() => alert('Load more posts')}
-        >
-          Load More
-        </Button>
-      </div>
+      <PostFilterSelect filter={filter} onChange={setFilter} />
+      <PostsWithAuthorsList posts={allPosts} />
+
+      <LoadMoreButton
+        hasMore={hasMore}
+        onClick={() => setPage((prev) => prev + 1)}
+      />
     </>
   );
 };

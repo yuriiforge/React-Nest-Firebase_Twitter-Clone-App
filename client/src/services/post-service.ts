@@ -3,6 +3,7 @@ import { API_ROUTES } from '@/lib/constants/api-routes';
 import type { PostSchema } from '@/lib/schemas/add-post-schema';
 import FirebaseAuthService from './firebase-auth-service';
 import type { PostWithAuthor } from '@/types/post';
+import type { PostSortOptions } from '@/types/post-sort-options';
 
 class PostService {
   private async getAuthHeaders(contentType: string = 'application/json') {
@@ -42,7 +43,9 @@ class PostService {
   }
 
   async getAllPostsWithAuthors(
-    filter?: 'createdAt' | 'likes' | 'comments' | 'dislikes'
+    filter?: PostSortOptions,
+    page = 1,
+    limit = 10
   ): Promise<PostWithAuthor[]> {
     const headers = await this.getAuthHeaders();
 
@@ -51,6 +54,9 @@ class PostService {
     if (filter) {
       url.searchParams.set('sortBy', filter);
     }
+
+    url.searchParams.set('page', page.toString());
+    url.searchParams.set('limit', limit.toString());
 
     const response = await axiosClient.get(url.toString(), { headers });
 

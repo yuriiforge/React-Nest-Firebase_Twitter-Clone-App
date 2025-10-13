@@ -76,7 +76,7 @@ export class UserController {
   }
 
   @UseGuards(FirebaseAuthGuard)
-  @Put()
+  @Put('me')
   @UseInterceptors(FileInterceptor('photo'))
   async updateUser(
     @Body() data: UpdateUserDto,
