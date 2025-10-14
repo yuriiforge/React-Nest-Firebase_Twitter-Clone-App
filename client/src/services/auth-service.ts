@@ -108,6 +108,7 @@ class AuthService {
       const result = await signInWithPopup(auth, googleProvider);
 
       const user = result.user;
+
       const idToken = await user.getIdToken();
 
       const response = await axiosClient.post(

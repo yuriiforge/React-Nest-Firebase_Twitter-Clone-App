@@ -1,4 +1,5 @@
 import {
+  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -12,6 +13,8 @@ import { PostWithAuthor } from '../entities/post-with-author';
 import { PostSortType } from '../types/post-sort.type';
 import { AlgoliaService } from '../../algolia/algolia.service';
 import { PostEnrichmentService } from './post-enrichment.service';
+import { FIRESTORE_PROVIDER } from '../../firebase/firebase.module';
+import { Firestore } from 'firebase-admin/firestore';
 
 @Injectable()
 export class PostService {
@@ -20,6 +23,8 @@ export class PostService {
     private userRepository: UserRepository,
     private algoliaService: AlgoliaService,
     private postEnrichmentService: PostEnrichmentService,
+    @Inject(FIRESTORE_PROVIDER)
+    private readonly db: Firestore,
   ) {}
 
   async searchPosts(query: string): Promise<PostWithAuthor[]> {
@@ -171,9 +176,20 @@ export class PostService {
 
   async deletePost(postId: string) {
     try {
+      const commentsSnapshot = await this.db
+        .collection('comments')
+        .where('postId', '==', postId)
+        .get();
+
+      const batch = this.db.batch();
+      commentsSnapshot.forEach((doc) => batch.delete(doc.ref));
+
       await this.postRepository.delete(postId);
+      batch.delete(this.db.collection('posts').doc(postId));
 
       await this.algoliaService.deletePost(postId);
+
+      await batch.commit();
 
       return { success: true };
     } catch (err) {

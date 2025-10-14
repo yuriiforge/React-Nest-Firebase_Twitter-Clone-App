@@ -30,7 +30,7 @@ export const PostCardWithAuthor = ({ post }: PostCardWithAuthorProps) => {
     <div className="bg-gray-800 text-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
       <div className="flex items-center gap-3 mb-2">
         <img
-          src={post.avatar}
+          src={post.avatar || '/default.jpg'}
           alt={post.author}
           className="w-10 h-10 rounded-full border-2 border-blue-400"
           onClick={() => onUserSelect(post.userId)}

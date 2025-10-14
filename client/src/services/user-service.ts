@@ -82,7 +82,7 @@ class UserService {
 
     const idToken = await user.getIdToken();
 
-    const response = await axiosClient.delete(API_ROUTES.MY_PROFILE, {
+    const response = await axiosClient.delete(API_ROUTES.USERS, {
       headers: {
         Authorization: `Bearer ${idToken}`,
         'Content-Type': 'multipart/form-data',

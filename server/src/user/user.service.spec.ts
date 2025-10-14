@@ -1,3 +1,10 @@
+import {
+  Firestore,
+  WriteBatch,
+  DocumentSnapshot,
+  CollectionReference,
+  DocumentReference,
+} from 'firebase-admin/firestore';
 import { UserRepository } from './user.repository';
 import { UserService } from './user.service';
 
@@ -9,9 +16,36 @@ const mockUserRepo: Partial<UserRepository> = {
   delete: jest.fn(),
 };
 
+const mockDocRef: Partial<DocumentReference> = {
+  id: 'docId',
+  path: 'users/docId',
+};
+
+const mockBatch: Partial<WriteBatch> = {
+  delete: jest.fn(),
+  commit: jest.fn().mockResolvedValue(undefined),
+};
+
+const mockCollection: Partial<CollectionReference> = {
+  doc: jest.fn(() => mockDocRef as DocumentReference),
+  where: jest.fn().mockReturnThis(),
+  get: jest.fn().mockResolvedValue({
+    forEach: jest.fn(() => []),
+  } as Partial<DocumentSnapshot>),
+};
+
+// Mock Firestore
+const mockDb: Partial<Firestore> = {
+  collection: jest.fn(() => mockCollection as CollectionReference),
+  batch: jest.fn(() => mockBatch as WriteBatch),
+};
+
 describe('UserService', () => {
   beforeEach(() => {
-    userService = new UserService(mockUserRepo as UserRepository);
+    userService = new UserService(
+      mockDb as Firestore,
+      mockUserRepo as UserRepository,
+    );
   });
 
   let userService: UserService;

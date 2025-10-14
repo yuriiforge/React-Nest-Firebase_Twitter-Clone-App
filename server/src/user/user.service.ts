@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -7,10 +8,16 @@ import { UserRepository } from './user.repository';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './user.entity';
+import { FIRESTORE_PROVIDER } from '../firebase/firebase.module';
+import { Firestore } from 'firebase-admin/firestore';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly usersRepo: UserRepository) {}
+  constructor(
+    @Inject(FIRESTORE_PROVIDER)
+    private readonly db: Firestore,
+    private readonly usersRepo: UserRepository,
+  ) {}
 
   async findUserByUid(uid: string) {
     return this.usersRepo.findById(uid);
@@ -28,7 +35,7 @@ export class UserService {
       email: data.email,
       firstName,
       lastName,
-      photoURL: typeof data.photo === 'string' ? data.photo : null,
+      photoURL: typeof data.photoURL === 'string' ? data.photoURL : null,
       authMethod: [data.authMethod],
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -68,12 +75,30 @@ export class UserService {
   }
 
   async deleteUser(userId: string) {
-    const user = await this.usersRepo.findById(userId);
+    const userRef = this.db.collection('users').doc(userId);
+    const userDoc = await userRef.get();
 
-    if (!user)
+    if (!userDoc.exists) {
       throw new NotFoundException(`User with id ${userId} does not exist`);
+    }
 
-    await this.usersRepo.delete(userId);
+    const batch = this.db.batch();
+
+    const postsSnapshot = await this.db
+      .collection('posts')
+      .where('userId', '==', userId)
+      .get();
+    postsSnapshot.forEach((doc) => batch.delete(doc.ref));
+
+    const commentsSnapshot = await this.db
+      .collection('comments')
+      .where('userId', '==', userId)
+      .get();
+    commentsSnapshot.forEach((doc) => batch.delete(doc.ref));
+
+    batch.delete(userRef);
+    await batch.commit();
+
     return { success: true };
   }
 
