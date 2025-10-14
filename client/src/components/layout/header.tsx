@@ -12,9 +12,8 @@ const Header = () => {
       <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
         <Link to={ROUTES.BASE} className="flex items-center gap-2">
           <span className="text-2xl font-bold text-blue-400 tracking-wide">
-            MyApp
+            Twitter Like App
           </span>
-          <span className="text-gray-400 text-sm">beta</span>
         </Link>
 
         {user && (
@@ -26,10 +25,10 @@ const Header = () => {
               Feed
             </Link>
             <Link
-              to={ROUTES.FEED}
+              to={ROUTES.PROFILE_DYNAMIC(user.id)}
               className="hover:text-blue-400 transition-colors duration-200"
             >
-              Add New Post
+              My Profile
             </Link>
           </nav>
         )}

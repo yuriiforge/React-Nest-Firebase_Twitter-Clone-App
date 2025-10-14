@@ -20,6 +20,7 @@ const MyPosts = () => {
       </div>
     );
   }
+  if (data?.length === 0) return <p>I don't have any posts yet</p>;
   if (error) return <ErrorMessage />;
 
   return <PostsWithAuthorsList posts={data || []} />;

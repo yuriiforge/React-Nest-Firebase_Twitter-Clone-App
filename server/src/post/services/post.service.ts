@@ -11,6 +11,7 @@ import { UserRepository } from '../../user/user.repository';
 import { PostWithAuthor } from '../entities/post-with-author';
 import { PostSortType } from '../types/post-sort.type';
 import { AlgoliaService } from '../../algolia/algolia.service';
+import { PostEnrichmentService } from './post-enrichment.service';
 
 @Injectable()
 export class PostService {
@@ -18,6 +19,7 @@ export class PostService {
     private postRepository: PostRepository,
     private userRepository: UserRepository,
     private algoliaService: AlgoliaService,
+    private postEnrichmentService: PostEnrichmentService,
   ) {}
 
   async searchPosts(query: string): Promise<PostWithAuthor[]> {
@@ -57,33 +59,11 @@ export class PostService {
   }
 
   async getPostWithAuthorById(postId: string): Promise<PostWithAuthor> {
-    try {
-      const post = await this.postRepository.findById(postId);
+    const post = await this.postRepository.findById(postId);
+    if (!post)
+      throw new NotFoundException(`Post with ID "${postId}" not found`);
 
-      if (!post) {
-        throw new NotFoundException(`Post with ID "${postId}" not found`);
-      }
-
-      const user = await this.userRepository.findById(post.userId);
-
-      const enrichedPost: PostWithAuthor = {
-        ...post,
-        author: user ? `${user.firstName} ${user.lastName}` : 'Unknown Author',
-        avatar: user?.photoURL ?? '/default-avatar.png',
-        likes: post.likes ?? 0,
-        dislikes: post.dislikes ?? 0,
-        comments: post.comments ?? 0,
-        updatedAt: post.updatedAt.toDate(),
-      };
-
-      return enrichedPost;
-    } catch (err) {
-      if (err instanceof NotFoundException) {
-        throw err;
-      }
-      console.error(`Failed to fetch post with id ${postId}:`, err);
-      throw new InternalServerErrorException('Could not fetch the post');
-    }
+    return this.postEnrichmentService.enrichPost(post);
   }
 
   async getAllPostsWithAuthors(
@@ -92,35 +72,14 @@ export class PostService {
     limit = 10,
     sortBy: PostSortType = 'createdAt',
   ): Promise<PostWithAuthor[]> {
-    try {
-      const offset = (page - 1) * limit;
-      const posts = await this.postRepository.findAll(
-        userId,
-        offset,
-        limit,
-        sortBy,
-      );
-
-      const enrichedPosts = await Promise.all(
-        posts.map(async (post) => {
-          const user = await this.userRepository.findById(post.userId);
-          return {
-            ...post,
-            author: user ? `${user.firstName} ${user.lastName}` : 'Unknown',
-            avatar: user?.photoURL ?? '/default-avatar.png',
-            likes: post.likes ?? 0,
-            dislikes: post.dislikes ?? 0,
-            comments: post.comments ?? 0,
-            updatedAt: post.updatedAt.toDate(),
-          };
-        }),
-      );
-
-      return enrichedPosts;
-    } catch (err) {
-      console.error('Failed to fetch post:', err);
-      throw new InternalServerErrorException('Could not fetch all posts');
-    }
+    const offset = (page - 1) * limit;
+    const posts = await this.postRepository.findAll(
+      userId,
+      offset,
+      limit,
+      sortBy,
+    );
+    return this.postEnrichmentService.enrichPosts(posts);
   }
 
   async getAllPostsOfUser(
