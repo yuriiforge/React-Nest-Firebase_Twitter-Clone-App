@@ -9,6 +9,8 @@ interface CommentWithRepliesProps {
   currentUserId?: string;
   onUserSelect: (userId: string) => void;
   onReply: (data: { text: string; parentId: string }) => void;
+  onEdit: (data: { text: string; commentId: string }) => void;
+  onDelete: (commentId: string) => void;
 }
 
 const CommentWithReplies: React.FC<CommentWithRepliesProps> = ({
@@ -17,6 +19,8 @@ const CommentWithReplies: React.FC<CommentWithRepliesProps> = ({
   currentUserId,
   onUserSelect,
   onReply,
+  onEdit,
+  onDelete,
 }) => {
   const [showReplies, setShowReplies] = useState(false);
 
@@ -27,6 +31,8 @@ const CommentWithReplies: React.FC<CommentWithRepliesProps> = ({
         currentUserId={currentUserId}
         onUserSelect={onUserSelect}
         onReply={onReply}
+        onEdit={onEdit}
+        onDelete={onDelete}
       />
 
       {replies.length > 0 && (
@@ -47,6 +53,8 @@ const CommentWithReplies: React.FC<CommentWithRepliesProps> = ({
               currentUserId={currentUserId}
               onUserSelect={onUserSelect}
               onReply={onReply}
+              onEdit={onEdit}
+              onDelete={onDelete}
             />
           </div>
         ))}

@@ -1,6 +1,4 @@
 import { queryClient } from '@/config/query-client-config';
-import { commentsService } from '@/services/comments-service';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { useUserStore } from '@/lib/store/user-store';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/lib/constants/routes';
@@ -9,8 +7,8 @@ import { ErrorMessage } from '../error-component';
 import CommentForm from './comment-form';
 import CommentWithReplies from './comments-with-replies';
 import { useMemo } from 'react';
-import { QUERY_KEYS } from '@/lib/constants/query-keys';
 import Loader from '../loader';
+import { useComments } from '@/lib/hooks/useComments';
 
 interface Props {
   postId: string;
@@ -20,38 +18,26 @@ const CommentSection = ({ postId }: Props) => {
   const { user } = useUserStore();
 
   const navigate = useNavigate();
+
   const {
-    data: comments,
+    comments,
     isLoading,
     error,
-  } = useQuery({
-    queryKey: [QUERY_KEYS.COMMENTS, postId],
-    queryFn: () => commentsService.getCommentsForPost(postId),
-  });
-
-  const { mutate: addComment, isPending } = useMutation({
-    mutationFn: (newComment: {
-      text: string;
-      postId: string;
-      parentId?: string;
-    }) =>
-      commentsService.createComment(newComment.postId, {
-        text: newComment.text,
-        parentId: newComment.parentId,
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS.COMMENTS, postId],
-      });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.POSTS, postId] });
-    },
-    onError: (error) => {
-      console.error('Failed to post comment:', error);
-    },
-  });
+    createComment,
+    updateComment,
+    deleteComment,
+  } = useComments(postId);
 
   const handleReply = (data: { text: string; parentId: string }) => {
-    addComment({ text: data.text, postId, parentId: data.parentId });
+    createComment.mutate({ text: data.text, parentId: data.parentId });
+  };
+
+  const handleUpdate = (data: { commentId: string; text: string }) => {
+    updateComment.mutate({ commentId: data.commentId, text: data.text });
+  };
+
+  const handleDelete = (commentId: string) => {
+    deleteComment.mutate(commentId);
   };
 
   const onUserSelect = (userId: string) => {
@@ -96,8 +82,8 @@ const CommentSection = ({ postId }: Props) => {
       </h3>
 
       <CommentForm
-        onSubmit={(text) => addComment({ text, postId })}
-        isSubmitting={isPending}
+        onSubmit={(text) => createComment.mutate({ text })}
+        isSubmitting={isLoading}
         placeholder="Type your text ..."
       />
 
@@ -109,6 +95,8 @@ const CommentSection = ({ postId }: Props) => {
           currentUserId={user?.id}
           onUserSelect={onUserSelect}
           onReply={handleReply}
+          onEdit={handleUpdate}
+          onDelete={handleDelete}
         />
       ))}
     </div>

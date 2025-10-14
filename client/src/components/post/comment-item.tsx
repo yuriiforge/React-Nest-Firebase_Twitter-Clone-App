@@ -3,12 +3,15 @@ import { Textarea } from '../ui/textarea';
 import { Button } from '../ui/button';
 import { formatTimeAgo } from '@/lib/utils/formatTimeAgo';
 import type { PostCommentWithUser } from '@/types/post-comment';
+import CommentForm from './comment-form';
 
 interface CommentItemProps {
   comment: PostCommentWithUser;
   currentUserId?: string;
   onUserSelect: (userId: string) => void;
   onReply: (data: { text: string; parentId: string }) => void;
+  onEdit: (data: { text: string; commentId: string }) => void;
+  onDelete: (commentId: string) => void;
 }
 
 export const CommentItem: React.FC<CommentItemProps> = ({
@@ -16,9 +19,13 @@ export const CommentItem: React.FC<CommentItemProps> = ({
   currentUserId,
   onUserSelect,
   onReply,
+  onEdit,
+  onDelete,
 }) => {
   const [showReplyBox, setShowReplyBox] = useState(false);
   const [replyText, setReplyText] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [editText, setEditText] = useState(comment.text);
 
   const isCurrentUser = comment.userId === currentUserId;
 
@@ -51,17 +58,52 @@ export const CommentItem: React.FC<CommentItemProps> = ({
         </div>
       </div>
 
-      <p className="text-gray-300 whitespace-pre-wrap mb-2">{comment.text}</p>
-
-      {!comment.parentId && (
-        <Button
-          onClick={() => setShowReplyBox((prev) => !prev)}
-          className="text-xs text-blue-400 hover:underline"
-          variant="link"
-        >
-          {showReplyBox ? 'Cancel' : 'Reply'}
-        </Button>
+      {!isEditing ? (
+        <p className="text-gray-300 whitespace-pre-wrap mb-2">{comment.text}</p>
+      ) : (
+        <CommentForm
+          placeholder="Edit your comment..."
+          isSubmitting={false}
+          defaultValue={editText}
+          onSubmit={(text) => {
+            onEdit({ text, commentId: comment.id });
+            setIsEditing(false);
+            setEditText(text);
+          }}
+        />
       )}
+
+      <div className="flex justify-between">
+        {!comment.parentId && (
+          <Button
+            onClick={() => setShowReplyBox((prev) => !prev)}
+            className="text-xs text-blue-400 hover:underline"
+            variant="link"
+          >
+            {showReplyBox ? 'Cancel' : 'Reply'}
+          </Button>
+        )}
+        <div className="flex gap-2">
+          {isCurrentUser && !isEditing && (
+            <>
+              <Button
+                onClick={() => setIsEditing(true)}
+                variant="link"
+                className="text-xs text-yellow-400 hover:underline"
+              >
+                Edit
+              </Button>
+              <Button
+                onClick={() => onDelete(comment.id)}
+                variant="link"
+                className="text-xs text-red-400 hover:underline"
+              >
+                Delete
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
 
       {showReplyBox && (
         <form onSubmit={handleReplySubmit} className="mt-2">

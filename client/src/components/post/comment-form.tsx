@@ -6,10 +6,16 @@ interface Props {
   onSubmit: (text: string) => void;
   isSubmitting?: boolean;
   placeholder?: string;
+  defaultValue?: string;
 }
 
-const CommentForm = ({ onSubmit, isSubmitting, placeholder }: Props) => {
-  const [text, setText] = useState('');
+const CommentForm = ({
+  onSubmit,
+  isSubmitting,
+  placeholder,
+  defaultValue = '',
+}: Props) => {
+  const [text, setText] = useState(defaultValue);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
