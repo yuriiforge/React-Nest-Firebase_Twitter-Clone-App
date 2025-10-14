@@ -120,6 +120,13 @@ class PostService {
 
     return response.data;
   }
+
+  async searchPosts(query: string): Promise<PostWithAuthor[]> {
+    const response = await axiosClient.post<PostWithAuthor[]>('/posts/search', {
+      query,
+    });
+    return response.data;
+  }
 }
 
 export const postService = new PostService();

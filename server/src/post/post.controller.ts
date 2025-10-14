@@ -44,6 +44,15 @@ export class PostController {
     return this.postService.createPost(uid, { ...body, photo });
   }
 
+  @Post('/search')
+  async searchPosts(@Body() body: { query: string }) {
+    const posts = await this.postService.searchPosts(body.query);
+
+    return plainToInstance(PostWithAuthorResponseDto, posts, {
+      excludeExtraneousValues: true,
+    });
+  }
+
   @Get()
   @UseGuards(FirebaseAuthGuard)
   async getAllPostsWithAuthors(

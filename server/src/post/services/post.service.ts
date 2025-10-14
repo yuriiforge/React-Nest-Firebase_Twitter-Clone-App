@@ -11,13 +11,51 @@ import { Post } from '../entities/post';
 import { UserRepository } from '../../user/user.repository';
 import { PostWithAuthor } from '../entities/post-with-author';
 import { PostSortType } from '../types/post-sort.type';
+import { AlgoliaService } from '../../algolia/algolia.service';
 
 @Injectable()
 export class PostService {
   constructor(
     private postRepository: PostRepository,
     private userRepository: UserRepository,
+    private algoliaService: AlgoliaService,
   ) {}
+
+  async searchPosts(query: string): Promise<PostWithAuthor[]> {
+    try {
+      const { hits } = await this.algoliaService.searchPosts(query);
+
+      const postIds = hits.map((hit) => hit.objectID);
+
+      if (!postIds.length) return [];
+
+      const posts = await this.postRepository.findAll();
+
+      const filteredPosts = posts.filter((post) => postIds.includes(post.id));
+
+      const enrichedPosts: PostWithAuthor[] = await Promise.all(
+        filteredPosts.map(async (post) => {
+          const user = await this.userRepository.findById(post.userId);
+          return {
+            ...post,
+            author: user
+              ? `${user.firstName} ${user.lastName}`
+              : 'Unknown Author',
+            avatar: user?.photoURL ?? '/default-avatar.png',
+            likes: post.likes ?? 0,
+            dislikes: post.dislikes ?? 0,
+            comments: post.comments ?? 0,
+            updatedAt: post.updatedAt.toDate(),
+          };
+        }),
+      );
+
+      return enrichedPosts;
+    } catch (err) {
+      console.error('Failed to search posts:', err);
+      throw new InternalServerErrorException('Could not search posts');
+    }
+  }
 
   async getPostWithAuthorById(postId: string): Promise<PostWithAuthor> {
     try {
@@ -148,7 +186,18 @@ export class PostService {
         comments: 0,
       };
 
-      return await this.postRepository.create(newPost);
+      const createdPost = await this.postRepository.create(newPost);
+
+      await this.algoliaService.savePosts([
+        {
+          id: createdPost.id,
+          title: createdPost.title,
+          description: createdPost.description,
+          userId: createdPost.userId,
+        },
+      ]);
+
+      return createdPost;
     } catch (err) {
       console.error('Failed to create post:', err);
       throw new InternalServerErrorException('Could not create post');
