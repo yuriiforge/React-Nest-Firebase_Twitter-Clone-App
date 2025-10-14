@@ -14,7 +14,7 @@ export class CreateUserDto {
   @ApiProperty({ example: 'https://www.google.com/photo1', required: false })
   @IsOptional()
   @IsString()
-  photo?: string | File;
+  photo?: string;
 
   @ApiProperty({ example: 'email' })
   @IsString()

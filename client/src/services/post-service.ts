@@ -4,6 +4,8 @@ import type { PostSchema } from '@/lib/schemas/add-post-schema';
 import FirebaseAuthService from './firebase-auth-service';
 import type { PostWithAuthor } from '@/types/post';
 import type { PostSortOptions } from '@/types/post-sort-options';
+import { storage } from '@/config/firebase-config';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 
 class PostService {
   private async getAuthHeaders(contentType: string = 'application/json') {
@@ -15,17 +17,23 @@ class PostService {
   }
 
   async createPost(data: PostSchema) {
-    const headers = await this.getAuthHeaders('multipart/form-data');
+    const headers = await this.getAuthHeaders('application/json');
 
-    const formData = new FormData();
-    formData.append('title', data.title);
-    formData.append('description', data.description);
+    let photoURL: string | undefined;
 
-    if (data.photo) {
-      formData.append('photo', data.photo);
+    if (data.photo instanceof File) {
+      const storageRef = ref(storage, `posts/${Date.now()}_${data.photo.name}`);
+      await uploadBytes(storageRef, data.photo);
+      photoURL = await getDownloadURL(storageRef);
     }
 
-    const response = await axiosClient.post(API_ROUTES.POSTS, formData, {
+    const payload = {
+      title: data.title,
+      description: data.description,
+      photo: photoURL,
+    };
+
+    const response = await axiosClient.post(API_ROUTES.POSTS, payload, {
       headers,
     });
 
@@ -89,20 +97,26 @@ class PostService {
   }
 
   async updatePost(postId: string, data: Partial<PostSchema>) {
-    const headers = await this.getAuthHeaders('multipart/form-data');
+    const headers = await this.getAuthHeaders('application/json');
 
-    const formData = new FormData();
+    let photoURL: string | undefined;
 
-    if (data.title) formData.append('title', data.title);
-    if (data.description) formData.append('description', data.description);
-    if (data.photo) formData.append('photo', data.photo);
+    if (data.photo instanceof File) {
+      const storageRef = ref(storage, `posts/${postId}/${data.photo.name}`);
+      await uploadBytes(storageRef, data.photo);
+      photoURL = await getDownloadURL(storageRef);
+    }
+
+    const payload = {
+      title: data.title,
+      description: data.description,
+      photo: photoURL,
+    };
 
     const response = await axiosClient.put(
       API_ROUTES.POSTS_WITH_ID(postId),
-      formData,
-      {
-        headers,
-      }
+      payload,
+      { headers }
     );
 
     return response.data;

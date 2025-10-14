@@ -1,4 +1,3 @@
-import { app } from 'firebase-admin';
 import { UserRepository } from './user.repository';
 import { UserService } from './user.service';
 
@@ -10,24 +9,9 @@ const mockUserRepo: Partial<UserRepository> = {
   delete: jest.fn(),
 };
 
-const mockFirebaseApp = {
-  storage: () => ({
-    bucket: () => ({
-      file: () => ({
-        save: jest.fn().mockResolvedValue(undefined),
-        makePublic: jest.fn().mockResolvedValue(undefined),
-        publicUrl: jest.fn().mockReturnValue('http://mocked-url'),
-      }),
-    }),
-  }),
-} as unknown as app.App;
-
 describe('UserService', () => {
   beforeEach(() => {
-    userService = new UserService(
-      mockUserRepo as UserRepository,
-      mockFirebaseApp,
-    );
+    userService = new UserService(mockUserRepo as UserRepository);
   });
 
   let userService: UserService;

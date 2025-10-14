@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { app } from 'firebase-admin';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { User } from './entities/user.entity';
+import { User } from './user.entity';
 
 @Injectable()
 export class UserRepository {

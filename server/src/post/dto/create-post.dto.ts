@@ -23,5 +23,5 @@ export class CreatePostDto {
   })
   @IsOptional()
   @IsString()
-  photo?: Express.Multer.File;
+  photo?: string;
 }

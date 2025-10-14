@@ -1,62 +1,34 @@
 import {
   ConflictException,
-  Inject,
   Injectable,
-  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { UserRepository } from './user.repository';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { app } from 'firebase-admin';
-import { User } from './entities/user.entity';
+import { User } from './user.entity';
 
 @Injectable()
 export class UserService {
-  constructor(
-    private readonly usersRepo: UserRepository,
-    @Inject('FIREBASE_APP') private readonly firebaseApp: app.App,
-  ) {}
+  constructor(private readonly usersRepo: UserRepository) {}
 
   async findUserByUid(uid: string) {
     return this.usersRepo.findById(uid);
   }
 
-  async createUser(
-    data: CreateUserDto,
-    uid: string,
-    file?: Express.Multer.File,
-  ): Promise<User> {
+  async createUser(data: CreateUserDto, uid: string): Promise<User> {
     const existingUser = await this.usersRepo.findByEmail(data.email);
 
-    if (existingUser) {
-      throw new ConflictException('User already exists');
-    }
+    if (existingUser) throw new ConflictException('User already exists');
 
     const { firstName, lastName } = this.extractNameParts(data.name);
-
-    let photoURL: string | null = null;
-
-    if (file) {
-      const storageRef = this.firebaseApp
-        .storage()
-        .bucket()
-        .file(`users/${uid}/${file.originalname}`);
-
-      await storageRef.save(file.buffer, { contentType: file.mimetype });
-      await storageRef.makePublic();
-
-      photoURL = storageRef.publicUrl();
-    } else if (typeof data.photo === 'string') {
-      photoURL = data.photo;
-    }
 
     const userProfile = {
       id: uid,
       email: data.email,
       firstName,
       lastName,
-      photoURL,
+      photoURL: typeof data.photo === 'string' ? data.photo : null,
       authMethod: [data.authMethod],
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -67,39 +39,18 @@ export class UserService {
     return userProfile;
   }
 
-  async updateUser(
-    userId: string,
-    data?: UpdateUserDto,
-    file?: Express.Multer.File,
-  ): Promise<User> {
+  async updateUser(userId: string, data?: UpdateUserDto): Promise<User> {
     const user = await this.usersRepo.findById(userId);
 
     if (!user) {
-      throw new NotFoundException(`User with id ${userId} do not exists`);
-    }
-
-    let photoURL = user.photoURL;
-
-    if (file) {
-      try {
-        const storageRef = this.firebaseApp
-          .storage()
-          .bucket()
-          .file(`users/${userId}/${file.originalname}`);
-        await storageRef.save(file.buffer, { contentType: file.mimetype });
-        await storageRef.makePublic();
-        photoURL = storageRef.publicUrl();
-      } catch (error) {
-        console.error(error);
-        throw new InternalServerErrorException('Failed to upload photo');
-      }
+      throw new NotFoundException(`User with id ${userId} does not exist`);
     }
 
     const updatedUser = {
       ...user,
       firstName: data?.firstName ?? user.firstName,
       lastName: data?.lastName ?? user.lastName,
-      photoURL: file ? photoURL : user.photoURL,
+      photoURL: typeof data?.photo === 'string' ? data.photo : user.photoURL,
     };
 
     await this.usersRepo.update(userId, updatedUser);

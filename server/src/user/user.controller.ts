@@ -7,16 +7,13 @@ import {
   Put,
   Query,
   Req,
-  UploadedFile,
   UseGuards,
-  UseInterceptors,
 } from '@nestjs/common';
 import { UserService } from './user.service';
-import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
+import { FirebaseAuthGuard } from '../auth/firebase-auth.guard';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { type RequestWithUser } from '../auth/types/request-with-user';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { type Express } from 'express';
+
 import { UserResponseDto } from './dto/user-response.dto';
 import { plainToInstance } from 'class-transformer';
 import { PostService } from '../post/services/post.service';
@@ -46,7 +43,6 @@ export class UserController {
   }
 
   @Get(':id')
-  @UseGuards(FirebaseAuthGuard)
   async getUserById(@Param('id') userId: string) {
     const user = await this.userService.findUserById(userId);
 
@@ -56,7 +52,6 @@ export class UserController {
   }
 
   @Get(':id/posts')
-  @UseGuards(FirebaseAuthGuard)
   async getPostsOfUser(
     @Param('id') userId: string,
     @Query('page') page = 1,
@@ -77,15 +72,13 @@ export class UserController {
 
   @UseGuards(FirebaseAuthGuard)
   @Put('me')
-  @UseInterceptors(FileInterceptor('photo'))
   async updateUser(
     @Body() data: UpdateUserDto,
     @Req() req: RequestWithUser,
-    @UploadedFile() photo?: Express.Multer.File,
   ): Promise<UserResponseDto> {
     const uid = req.user.uid;
 
-    const updatedUser = await this.userService.updateUser(uid, data, photo);
+    const updatedUser = await this.userService.updateUser(uid, data);
 
     return plainToInstance(UserResponseDto, updatedUser, {
       excludeExtraneousValues: true,

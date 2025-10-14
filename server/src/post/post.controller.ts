@@ -8,13 +8,10 @@ import {
   Put,
   Query,
   Req,
-  UploadedFile,
   UseGuards,
-  UseInterceptors,
 } from '@nestjs/common';
 import { PostService } from './services/post.service';
-import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FirebaseAuthGuard } from '../auth/firebase-auth.guard';
 import { CreatePostDto } from './dto/create-post.dto';
 import { type RequestWithUser } from '../auth/types/request-with-user';
 import { UpdatePostDto } from './dto/update-post.dto';
@@ -33,15 +30,10 @@ export class PostController {
 
   @Post()
   @UseGuards(FirebaseAuthGuard)
-  @UseInterceptors(FileInterceptor('photo'))
-  async createPost(
-    @Body() body: CreatePostDto,
-    @Req() req: RequestWithUser,
-    @UploadedFile() photo: Express.Multer.File,
-  ) {
+  async createPost(@Body() body: CreatePostDto, @Req() req: RequestWithUser) {
     const uid = req.user.uid;
 
-    return this.postService.createPost(uid, { ...body, photo });
+    return this.postService.createPost(uid, body);
   }
 
   @Post('/search')
@@ -54,7 +46,6 @@ export class PostController {
   }
 
   @Get()
-  @UseGuards(FirebaseAuthGuard)
   async getAllPostsWithAuthors(
     @Query('page') page = 1,
     @Query('limit') limit = 10,
@@ -93,7 +84,6 @@ export class PostController {
   }
 
   @Get(':id')
-  @UseGuards(FirebaseAuthGuard)
   async getPost(@Param('id') postId: string): Promise<PostResponseDto> {
     const post = await this.postService.getPostById(postId);
 
@@ -103,7 +93,6 @@ export class PostController {
   }
 
   @Get(':id/with-author')
-  @UseGuards(FirebaseAuthGuard)
   async getPostWithAuthor(
     @Param('id') postId: string,
   ): Promise<PostWithAuthorResponseDto> {
@@ -116,13 +105,8 @@ export class PostController {
 
   @Put(':id')
   @UseGuards(FirebaseAuthGuard)
-  @UseInterceptors(FileInterceptor('photo'))
-  async updatePost(
-    @Param('id') postId: string,
-    @Body() data: UpdatePostDto,
-    @UploadedFile() photo?: Express.Multer.File,
-  ) {
-    return this.postService.updatePost(postId, { ...data, photo });
+  async updatePost(@Param('id') postId: string, @Body() data: UpdatePostDto) {
+    return this.postService.updatePost(postId, data);
   }
 
   @Delete(':id')

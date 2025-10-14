@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CommentService } from './comment.service';
-import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
+import { FirebaseAuthGuard } from '../auth/firebase-auth.guard';
 import { type RequestWithUser } from '../auth/types/request-with-user';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { plainToInstance } from 'class-transformer';

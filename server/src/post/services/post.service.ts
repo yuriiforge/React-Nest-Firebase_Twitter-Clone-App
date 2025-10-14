@@ -6,7 +6,6 @@ import {
 import { PostRepository } from '../post.repository';
 import { CreatePostDto } from '../dto/create-post.dto';
 import { UpdatePostDto } from '../dto/update-post.dto';
-import { getStorage } from 'firebase-admin/storage';
 import { Post } from '../entities/post';
 import { UserRepository } from '../../user/user.repository';
 import { PostWithAuthor } from '../entities/post-with-author';
@@ -161,26 +160,11 @@ export class PostService {
 
   async createPost(userId: string, data: CreatePostDto): Promise<Post> {
     try {
-      let photoUrl: string | null = null;
-
-      if (data.photo) {
-        const bucket = getStorage().bucket();
-        const filename = `posts/${Date.now()}_${data.photo.originalname}`;
-        const file = bucket.file(filename);
-
-        await file.save(data.photo.buffer, {
-          contentType: data.photo.mimetype,
-          public: true,
-        });
-
-        photoUrl = `https://storage.googleapis.com/${bucket.name}/${filename}`;
-      }
-
       const newPost = {
         title: data.title,
         description: data.description,
         userId,
-        photoUrl: photoUrl || null,
+        photoUrl: data.photo || null,
         likes: 0,
         dislikes: 0,
         comments: 0,
@@ -211,37 +195,10 @@ export class PostService {
         throw new NotFoundException(`Post with ID ${postId} not found`);
       }
 
-      const bucket = getStorage().bucket();
-      let newPhotoUrl = existingPost.photoUrl;
-
-      if (data.photo) {
-        if (existingPost.photoUrl) {
-          try {
-            const objectPath = existingPost.photoUrl
-              .split(`${bucket.name}/`)[1]
-              .split('?')[0];
-
-            await bucket.file(objectPath).delete();
-          } catch (error) {
-            console.error(
-              'Failed to delete old photo, continuing update:',
-              error,
-            );
-          }
-        }
-
-        const newFilename = `posts/${Date.now()}_${data.photo.originalname}`;
-        const file = bucket.file(newFilename);
-        await file.save(data.photo.buffer, {
-          contentType: data.photo.mimetype,
-          public: true,
-        });
-        newPhotoUrl = `https://storage.googleapis.com/${bucket.name}/${newFilename}`;
-      }
-
       const updateData = {
         ...data,
-        photoUrl: newPhotoUrl,
+        photoUrl:
+          typeof data.photo === 'string' ? data.photo : existingPost.photoUrl,
       };
 
       await this.postRepository.update(postId, updateData);

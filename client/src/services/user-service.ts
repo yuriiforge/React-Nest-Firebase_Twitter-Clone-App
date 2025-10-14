@@ -1,5 +1,5 @@
 import { axiosClient } from '@/config/axios-config';
-import { auth } from '@/config/firebase-config';
+import { auth, storage } from '@/config/firebase-config';
 import { API_ROUTES } from '@/lib/constants/api-routes';
 import { FirebaseAuthErrors } from '@/types/firebase-auth-errors';
 import type { UpdateUser } from '@/types/update-user';
@@ -12,6 +12,7 @@ import {
   updatePassword,
 } from 'firebase/auth';
 import FirebaseAuthService from './firebase-auth-service';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 
 class UserService {
   private async getAuthHeaders(contentType: string = 'application/json') {
@@ -48,24 +49,24 @@ class UserService {
 
     const idToken = await user.getIdToken();
 
-    const formData = new FormData();
-
-    if (data.firstName) {
-      formData.append('firstName', data.firstName);
-    }
-
-    if (data.lastName) {
-      formData.append('lastName', data.lastName);
-    }
+    let photoURL: string | undefined;
 
     if (data.photo instanceof File) {
-      formData.append('photo', data.photo, data.photo.name);
+      const storageRef = ref(storage, `users/${user.uid}/${data.photo.name}`);
+      await uploadBytes(storageRef, data.photo);
+      photoURL = await getDownloadURL(storageRef);
     }
 
-    const response = await axiosClient.put(API_ROUTES.MY_PROFILE, formData, {
+    const payload: Partial<UpdateUser> = {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      photo: photoURL,
+    };
+
+    const response = await axiosClient.put(API_ROUTES.MY_PROFILE, payload, {
       headers: {
         Authorization: `Bearer ${idToken}`,
-        'Content-Type': 'multipart/form-data',
+        'Content-Type': 'application/json',
       },
     });
 

@@ -1,4 +1,4 @@
-import { AuthMethods } from '../../auth/types/auth-methods';
+import { AuthMethods } from '../auth/types/auth-methods';
 
 export interface User {
   id: string;

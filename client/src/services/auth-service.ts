@@ -1,5 +1,5 @@
 import { axiosClient } from '@/config/axios-config';
-import { auth, googleProvider } from '@/config/firebase-config';
+import { auth, googleProvider, storage } from '@/config/firebase-config';
 import { API_ROUTES } from '@/lib/constants/api-routes';
 import type { LoginSchema } from '@/lib/schemas/login-schema';
 import type { RegisterSchema } from '@/lib/schemas/register-schema';
@@ -12,16 +12,15 @@ import {
   signInWithPopup,
   signOut,
 } from 'firebase/auth';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 type RegisterJsonPayload = {
   email: string;
   password: string;
   name: string;
   authMethod: 'email';
-  photoURL?: string | null;
+  photo?: string | null;
 };
-
-type RegisterFormDataPayload = FormData;
 
 class AuthService {
   constructor() {}
@@ -40,24 +39,27 @@ class AuthService {
 
       const idToken = await user.getIdToken();
 
-      let payload: RegisterJsonPayload | RegisterFormDataPayload;
       const headers: Record<string, string> = {
         Authorization: `Bearer ${idToken}`,
       };
 
+      let photoURL: string | null = null;
       if (data.avatar instanceof File) {
-        const formData = new FormData();
-        formData.append('email', data.email);
-        formData.append('name', data.name);
-        formData.append('authMethod', 'email');
-        formData.append('photo', data.avatar);
-
-        payload = formData;
-        headers['Content-Type'] = 'multipart/form-data';
-      } else {
-        payload = { ...data, authMethod: 'email' };
-        headers['Content-Type'] = 'application/json';
+        const storageRef = ref(
+          storage,
+          `users/${user.uid}/${data.avatar.name}`
+        );
+        await uploadBytes(storageRef, data.avatar);
+        photoURL = await getDownloadURL(storageRef);
       }
+
+      const payload: RegisterJsonPayload = {
+        email: data.email,
+        name: data.name,
+        authMethod: 'email',
+        password: data.password,
+        photo: photoURL,
+      };
 
       const response = await axiosClient.post(API_ROUTES.AUTH, payload, {
         headers,
