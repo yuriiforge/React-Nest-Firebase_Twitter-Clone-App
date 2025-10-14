@@ -13,23 +13,30 @@ jobs:
       folder: server
 
   deploy:
-    name: Deploy Functions
-    needs: call-ci
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
+      - name: Use Node.js 18
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 18
 
       - name: Install Firebase CLI
         run: npm install -g firebase-tools
+        working-directory: ./server
 
-      - name: Deploy Functions
+      - name: Install dependencies
+        run: npm install
+        working-directory: ./server
+
+      - name: Run build
+        run: npm run build
+        working-directory: ./server
+
+      - name: Deploy to Firebase
+        run: npm run deploy
         working-directory: ./server
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-        run: firebase deploy --only functions
