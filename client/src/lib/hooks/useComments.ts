@@ -20,6 +20,9 @@ export const useComments = (postId: string) => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.COMMENTS, postId],
       });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.ALL_POSTS],
+      });
     },
   });
 
@@ -38,6 +41,9 @@ export const useComments = (postId: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.COMMENTS, postId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.ALL_POSTS],
       });
     },
   });
