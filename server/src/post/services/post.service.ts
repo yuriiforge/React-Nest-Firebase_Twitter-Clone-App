@@ -213,6 +213,9 @@ export class PostService {
   async deletePost(postId: string) {
     try {
       await this.postRepository.delete(postId);
+
+      await this.algoliaService.deletePost(postId);
+
       return { success: true };
     } catch (err) {
       console.error('Failed to delete post:', err);

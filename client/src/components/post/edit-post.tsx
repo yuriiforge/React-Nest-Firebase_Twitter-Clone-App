@@ -18,6 +18,8 @@ import { queryClient } from '@/config/query-client-config';
 import { postService } from '@/services/post-service';
 import ImagePicker from '../ui/image-picker';
 import { QUERY_KEYS } from '@/lib/constants/query-keys';
+import { useNavigate } from 'react-router';
+import { ROUTES } from '@/lib/constants/routes';
 
 interface Props {
   post: Post;
@@ -25,6 +27,7 @@ interface Props {
 }
 
 const EditPostForm = ({ post, onCancel }: Props) => {
+  const navigate = useNavigate();
   const form = useForm<PostSchema>({
     resolver: zodResolver(postSchema),
     defaultValues: {
@@ -44,6 +47,22 @@ const EditPostForm = ({ post, onCancel }: Props) => {
     },
     onError: (error) => {
       console.error('Failed to update post:', error);
+    },
+  });
+
+  const { mutate: deletePost, isPending: isDeleting } = useMutation({
+    mutationFn: () => postService.deletePost(post.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ALL_POSTS] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.SINGLE_POST, post.id],
+      });
+      onCancel();
+
+      navigate(ROUTES.FEED);
+    },
+    onError: (error) => {
+      console.error('Failed to delete post:', error);
     },
   });
 
@@ -92,12 +111,31 @@ const EditPostForm = ({ post, onCancel }: Props) => {
             </FormItem>
           )}
         />
-        <div className="flex gap-2">
-          <Button type="submit" disabled={isUpdating}>
-            {isUpdating ? 'Saving...' : 'Save Changes'}
-          </Button>
-          <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancel
+        <div className="flex justify-between gap-2">
+          <div className="flex gap-2">
+            <Button
+              type="submit"
+              disabled={isUpdating}
+              className="bg-blue-500 hover:bg-blue-600"
+            >
+              {isUpdating ? 'Saving...' : 'Save Changes'}
+            </Button>
+
+            <Button type="button" variant="ghost" onClick={onCancel}>
+              Cancel
+            </Button>
+          </div>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={isDeleting}
+            onClick={() => {
+              if (confirm('Are you sure you want to delete this post?')) {
+                deletePost();
+              }
+            }}
+          >
+            {isDeleting ? 'Deleting...' : 'Delete'}
           </Button>
         </div>
       </form>

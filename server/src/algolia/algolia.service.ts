@@ -49,4 +49,11 @@ export class AlgoliaService {
       })),
     });
   }
+
+  public async deletePost(postId: string) {
+    await this.client.deleteObjects({
+      indexName: this.indexName,
+      objectIDs: [postId],
+    });
+  }
 }
