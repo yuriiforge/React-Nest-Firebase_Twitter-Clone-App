@@ -15,6 +15,7 @@ import { AlgoliaService } from '../../algolia/algolia.service';
 import { PostEnrichmentService } from './post-enrichment.service';
 import { FIRESTORE_PROVIDER } from '../../firebase/firebase.module';
 import { Firestore } from 'firebase-admin/firestore';
+import { AlgoliaPostWithAuthor } from '../../algolia/algolia-post.type';
 
 @Injectable()
 export class PostService {
@@ -27,33 +28,24 @@ export class PostService {
     private readonly db: Firestore,
   ) {}
 
-  async searchPosts(query: string): Promise<PostWithAuthor[]> {
+  async searchPosts(
+    query: string,
+    page = 0,
+    hitsPerPage = 10,
+  ): Promise<PostWithAuthor[]> {
     try {
-      const { hits } = await this.algoliaService.searchPosts(query);
+      const algoliaResult = await this.algoliaService.searchPosts(
+        query,
+        page,
+        hitsPerPage,
+      );
 
-      const postIds = hits.map((hit) => hit.objectID);
+      const hits: AlgoliaPostWithAuthor[] = algoliaResult.hits;
 
-      if (!postIds.length) return [];
-
-      const posts = await this.postRepository.findAll();
-
-      const filteredPosts = posts.filter((post) => postIds.includes(post.id));
+      if (!hits.length) return [];
 
       const enrichedPosts: PostWithAuthor[] = await Promise.all(
-        filteredPosts.map(async (post) => {
-          const user = await this.userRepository.findById(post.userId);
-          return {
-            ...post,
-            author: user
-              ? `${user.firstName} ${user.lastName}`
-              : 'Unknown Author',
-            avatar: user?.photoURL ?? '/default-avatar.png',
-            likes: post.likes ?? 0,
-            dislikes: post.dislikes ?? 0,
-            comments: post.comments ?? 0,
-            updatedAt: post.updatedAt.toDate(),
-          };
-        }),
+        hits.map((hit) => this.mapAlgoliaHitToPostWithAuthor(hit)),
       );
 
       return enrichedPosts;
@@ -136,15 +128,6 @@ export class PostService {
 
       const createdPost = await this.postRepository.create(newPost);
 
-      await this.algoliaService.savePosts([
-        {
-          id: createdPost.id,
-          title: createdPost.title,
-          description: createdPost.description,
-          userId: createdPost.userId,
-        },
-      ]);
-
       return createdPost;
     } catch (err) {
       console.error('Failed to create post:', err);
@@ -187,8 +170,6 @@ export class PostService {
       await this.postRepository.delete(postId);
       batch.delete(this.db.collection('posts').doc(postId));
 
-      await this.algoliaService.deletePost(postId);
-
       await batch.commit();
 
       return { success: true };
@@ -196,5 +177,26 @@ export class PostService {
       console.error('Failed to delete post:', err);
       throw new InternalServerErrorException('Could not delete post');
     }
+  }
+
+  private async mapAlgoliaHitToPostWithAuthor(
+    hit: AlgoliaPostWithAuthor,
+  ): Promise<PostWithAuthor> {
+    const user = await this.userRepository.findById(hit.userId);
+
+    return {
+      id: hit.id,
+      userId: hit.userId,
+      title: hit.title,
+      description: hit.description,
+      author: user ? `${user.firstName} ${user.lastName}` : 'Unknown Author',
+      avatar: user?.photoURL ?? '/default-avatar.png',
+      likes: hit.likes ?? 0,
+      dislikes: hit.dislikes ?? 0,
+      comments: hit.comments ?? 0,
+      likedBy: hit.likedBy ?? [],
+      dislikedBy: hit.dislikedBy ?? [],
+      updatedAt: new Date(hit.updatedAt),
+    };
   }
 }

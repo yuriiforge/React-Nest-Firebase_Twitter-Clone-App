@@ -1,14 +1,7 @@
-import { Timestamp } from 'firebase-admin/firestore';
+import { Post } from './post';
 
-export interface PostWithAuthor {
-  id: string;
-  title: string;
-  description: string;
-  likes: number;
-  dislikes: number;
-  comments: number;
-  updatedAt: Timestamp | Date;
-
+export type PostWithAuthor = Omit<Post, 'updatedAt' | 'createdAt'> & {
+  updatedAt: Date;
   author: string;
   avatar: string;
-}
+};

@@ -2,7 +2,7 @@ import { axiosClient } from '@/config/axios-config';
 import { API_ROUTES } from '@/lib/constants/api-routes';
 import type { PostSchema } from '@/lib/schemas/add-post-schema';
 import FirebaseAuthService from './firebase-auth-service';
-import type { PostWithAuthor } from '@/types/post';
+import type { PostWithAuthor, PostWithAuthorResponse } from '@/types/post';
 import type { PostSortOptions } from '@/types/post-sort-options';
 import { storage } from '@/config/firebase-config';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
@@ -135,11 +135,21 @@ class PostService {
     return response.data;
   }
 
-  async searchPosts(query: string): Promise<PostWithAuthor[]> {
-    const response = await axiosClient.post<PostWithAuthor[]>('/posts/search', {
-      query,
-    });
-    return response.data;
+  async searchPosts(
+    query: string,
+    page = 0,
+    hitsPerPage = 10
+  ): Promise<PostWithAuthor[]> {
+    const response = await axiosClient.post<PostWithAuthorResponse>(
+      '/posts/search',
+      {
+        query,
+        page,
+        hitsPerPage,
+      }
+    );
+
+    return response.data.posts;
   }
 }
 

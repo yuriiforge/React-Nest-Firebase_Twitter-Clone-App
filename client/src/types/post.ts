@@ -13,19 +13,16 @@ export interface Post {
   updatedAt: string;
 }
 
-export interface PostWithAuthor {
-  id: string;
+export interface PostWithAuthor extends Post {
   userId: string;
-  title: string;
-  description: string;
-  avatar: string;
   author: string;
-  likes: number;
-  dislikes: number;
-  comments: number;
+  avatar: string;
+}
 
-  likedBy: string[];
-  dislikedBy: string[];
-
-  updatedAt: string;
+export interface PostWithAuthorResponse {
+  posts: PostWithAuthor[];
+  page: number;
+  hitsPerPage: number;
+  totalHits: number;
+  totalPages: number;
 }

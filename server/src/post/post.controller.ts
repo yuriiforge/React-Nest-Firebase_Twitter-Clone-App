@@ -20,6 +20,7 @@ import { plainToInstance } from 'class-transformer';
 import { PostWithAuthorResponseDto } from './dto/post-with-author-response.dto';
 import { InteractionService } from './services/interaction.service';
 import { type PostSortType } from './types/post-sort.type';
+import { SearchPostsDto } from './dto/searh-posts.dto';
 
 @Controller('posts')
 export class PostController {
@@ -37,12 +38,18 @@ export class PostController {
   }
 
   @Post('/search')
-  async searchPosts(@Body() body: { query: string }) {
-    const posts = await this.postService.searchPosts(body.query);
+  async searchPosts(@Body() body: SearchPostsDto) {
+    const { query, page = 0, hitsPerPage = 10 } = body;
 
-    return plainToInstance(PostWithAuthorResponseDto, posts, {
-      excludeExtraneousValues: true,
-    });
+    const result = await this.postService.searchPosts(query, page, hitsPerPage);
+
+    return {
+      posts: result,
+      page,
+      hitsPerPage,
+      totalHits: result.length,
+      totalPages: Math.ceil(result.length / hitsPerPage),
+    };
   }
 
   @Get()

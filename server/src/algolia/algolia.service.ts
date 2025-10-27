@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { algoliasearch, SearchClient } from 'algoliasearch';
+import { algoliasearch, SearchClient, SearchResponse } from 'algoliasearch';
+import { AlgoliaPostWithAuthor } from './algolia-post.type';
 
 @Injectable()
 export class AlgoliaService {
   private client: SearchClient;
-  private indexName: string;
+  private readonly indexName: string;
 
   constructor(private readonly configService: ConfigService) {
     const appId = this.configService.get<string>('ALGOLIA_APP_ID');
@@ -20,40 +21,23 @@ export class AlgoliaService {
     this.indexName = indexName;
   }
 
-  public async searchPosts(
+  async searchPosts(
     query: string,
-  ): Promise<{ hits: Array<{ objectID: string }> }> {
-    const res = await this.client.searchSingleIndex({
-      indexName: this.indexName,
-      searchParams: { query },
+    page = 0,
+    hitsPerPage = 10,
+  ): Promise<SearchResponse<AlgoliaPostWithAuthor>> {
+    const paramsString = `page=${page}&hitsPerPage=${hitsPerPage}`;
+
+    const algoliaResult = await this.client.search<AlgoliaPostWithAuthor>({
+      requests: [
+        {
+          indexName: this.indexName,
+          query,
+          params: paramsString,
+        },
+      ],
     });
 
-    return { hits: res.hits as Array<{ objectID: string }> };
-  }
-
-  public async savePosts(
-    posts: Array<{
-      id: string;
-      title: string;
-      description: string;
-      userId: string;
-    }>,
-  ): Promise<void> {
-    if (!posts.length) return;
-
-    await this.client.saveObjects({
-      indexName: this.indexName,
-      objects: posts.map((post) => ({
-        objectID: post.id,
-        ...post,
-      })),
-    });
-  }
-
-  public async deletePost(postId: string) {
-    await this.client.deleteObjects({
-      indexName: this.indexName,
-      objectIDs: [postId],
-    });
+    return algoliaResult.results[0] as SearchResponse<AlgoliaPostWithAuthor>;
   }
 }
